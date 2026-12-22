@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>資科萬事通：結合大型語言模型與機器人硬體之系務智慧導覽與知識庫建構－畢業專題成果報告書</title>
+    <style>
+        :root {
+            --font-main: "Times New Roman", "DFKai-SB", "BiauKai", "Kaiti TC", "TW-Kai", "STKaiti", "PMingLiU", serif;
+            --font-sans: "Times New Roman", "Microsoft JhengHei", "PingFang TC", sans-serif;
+            --color-text: #111111;
+            --color-muted: #555555;
+            --color-border: #222222;
+            --color-table-head: #eef2f6;
+            --color-accent: #1b365d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            color: var(--color-text);
+            font-family: var(--font-main);
+            font-size: 12pt;
+            line-height: 1.5;
+            background: #e5e7eb;
+        }
+
+        .screen-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background: #1b365d;
+            color: #ffffff;
+            padding: 10px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--font-sans);
+            font-size: 10.5pt;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .screen-toolbar .hint {
+            opacity: 0.92;
+            line-height: 1.4;
+        }
+
+        .screen-toolbar button {
+            background: #ffffff;
+            color: #1b365d;
+            border: none;
+            border-radius: 4px;
+            padding: 7px 16px;
+            font-size: 10.5pt;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: var(--font-sans);
+        }
+
+        .screen-toolbar button:hover {
+            background: #e8eff7;
+        }
+
+        .report-container {
+            width: 210mm;
+            margin: 18px auto 40px auto;
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-section {
+            padding: 25mm;
+            position: relative;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .page-section:last-child {
+            border-bottom: none;
+        }
+
+        .cover-page {
+            min-height: 297mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 32mm 25mm 30mm 25mm;
+        }
+
+        .cover-top {
+            line-height: 1.85;
+        }
+
+        .cover-top .zh-inst {
+            font-size: 17pt;
+            font-weight: normal;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .cover-top .en-lines {
+            font-size: 13pt;
+            line-height: 1.9;
+        }
+
+        .cover-title-block {
+            margin: 18mm 0;
+            padding: 0 8mm;
+        }
+
+        .cover-title {
+            font-size: 20pt;
+            font-weight: bold;
+            line-height: 1.65;
+            letter-spacing: 0.5px;
+        }
+
+        .cover-meta {
+            font-size: 14.5pt;
+            line-height: 2.2;
+        }
+
+        .cover-date {
+            font-size: 14pt;
+            margin-top: 10mm;
+        }
+
+        .front-title {
+            text-align: center;
+            font-size: 18pt;
+            font-weight: bold;
+            margin: 0 0 18pt 0;
+            letter-spacing: 2px;
+        }
+
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 6pt;
+            font-size: 12pt;
+        }
+
+        .toc-item.lvl-1 {
+            font-weight: bold;
+            margin-top: 8pt;
+        }
+
+        .toc-item.lvl-2 {
+            padding-left: 24pt;
+        }
+
+        .toc-item.lvl-3 {
+            padding-left: 48pt;
+            font-size: 11.5pt;
+        }
+
+        .toc-label {
+            flex: 0 0 auto;
+        }
+
+        .toc-dots {
+            flex: 1 1 auto;
+            border-bottom: 1pt dotted #555555;
+            margin: 0 8pt;
+            height: 0.8em;
+        }
+
+        .toc-page {
+            flex: 0 0 auto;
+            min-width: 1.8em;
+            text-align: right;
+            font-size: 11pt;
+            font-variant-numeric: tabular-nums;
+            color: var(--color-text);
+        }
+
+        h1.chapter-title {
+            text-align: center;
+            font-size: 18pt;
+            font-weight: bold;
+            margin: 0 0 16pt 0;
+            line-height: 1.4;
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        h2.section-title {
+            font-size: 14pt;
+            font-weight: bold;
+            margin: 18pt 0 8pt 0;
+            line-height: 1.4;
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        h3.subsection-title {
+            font-size: 12.5pt;
+            font-weight: bold;
+            margin: 13pt 0 6pt 0;
+            line-height: 1.4;
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        p {
+            margin: 0 0 8pt 0;
+            text-align: justify;
+            text-indent: 2em;
+            orphans: 3;
+            widows: 3;
+        }
+
+        p.no-indent {
+            text-indent: 0;
+        }
+
+        ul.body-list,
+        ol.body-list {
+            margin: 4pt 0 10pt 0;
+            padding-left: 2.6em;
+            text-align: justify;
+        }
+
+        ul.body-list li,
+        ol.body-list li {
+            margin-bottom: 4pt;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .table-wrap {
+            margin: 14pt 0 16pt 0;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .table-wrap.allow-split {
+            break-inside: auto;
+            page-break-inside: auto;
+        }
+
+        .table-caption {
+            text-align: center;
+            font-size: 11.5pt;
+            font-weight: bold;
+            margin-bottom: 6pt;
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        table.academic-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10.5pt;
+            line-height: 1.4;
+            border-top: 1.5pt solid var(--color-border);
+            border-bottom: 1.5pt solid var(--color-border);
+        }
+
+        table.academic-table thead {
+            display: table-header-group;
+        }
+
+        table.academic-table tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        table.academic-table th,
+        table.academic-table td {
+            padding: 5.5pt 7pt;
+            border: 0.6pt solid #888888;
+            vertical-align: middle;
+            text-align: left;
+        }
+
+        table.academic-table th {
+            background-color: var(--color-table-head);
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 1pt solid var(--color-border);
+        }
+
+        table.academic-table td.center,
+        table.academic-table th.center {
+            text-align: center;
+        }
+
+        table.academic-table td.num,
+        table.academic-table th.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        table.academic-table tr.summary-row td {
+            font-weight: bold;
+            background-color: #f8fafc;
+            border-top: 1pt solid var(--color-border);
+        }
+
+        .table-note {
+            font-size: 9.5pt;
+            color: var(--color-muted);
+            margin-top: 4pt;
+            text-indent: 0;
+            line-height: 1.4;
+        }
+
+        figure.figure-wrap {
+            margin: 14pt 0 16pt 0;
+            text-align: center;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        figure.figure-wrap svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        figcaption.figure-caption {
+            text-align: center;
+            font-size: 11.5pt;
+            font-weight: bold;
+            margin-top: 6pt;
+            break-before: avoid;
+            page-break-before: avoid;
+        }
+
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10pt;
+            margin-top: 10pt;
+        }
+
+        .screenshot-box {
+            border: 1pt dashed #64748b;
+            background: #f8fafc;
+            padding: 10pt;
+            border-radius: 4px;
+            text-align: left;
+            font-size: 10pt;
+            line-height: 1.45;
+        }
+
+        .screenshot-box strong {
+            display: block;
+            margin-bottom: 4pt;
+            color: var(--color-accent);
+        }
+
+        .ref-list {
+            padding-left: 2em;
+            margin: 8pt 0 22pt 0;
+        }
+
+        .ref-list li {
+            margin-bottom: 7pt;
+            text-indent: -2em;
+            list-style-type: none;
+            text-align: justify;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .team-work-item {
+            margin-bottom: 10pt;
+            text-align: justify;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .team-work-item .member-name {
+            font-weight: bold;
+        }
+
+        code {
+            font-family: "Times New Roman", Consolas, monospace;
+            font-size: 10.5pt;
+            background: #f3f4f6;
+            padding: 1px 4px;
+            border-radius: 3px;
+            -webkit-box-decoration-break: clone;
+            box-decoration-break: clone;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 24mm 23mm 22mm 23mm;
+
+                @top-left {
+                    content: "";
+                }
+
+                @top-center {
+                    content: "";
+                }
+
+                @top-right {
+                    content: "";
+                }
+
+                @bottom-left {
+                    content: "";
+                }
+
+                @bottom-center {
+                    content: "";
+                }
+
+                @bottom-right {
+                    content: "";
+                }
+            }
+
+            @page front {
+                @bottom-center {
+                    content: "";
+                }
+            }
+
+            @page ch1 {
+                @bottom-center {
+                    content: counter(page);
+                    font-family: "Times New Roman", serif;
+                    font-size: 10pt;
+                    color: #222;
+                }
+            }
+
+            @page ch2 {
+                @bottom-center {
+                    content: counter(page);
+                    font-family: "Times New Roman", serif;
+                    font-size: 10pt;
+                    color: #222;
+                }
+            }
+
+            @page ch3 {
+                @bottom-center {
+                    content: counter(page);
+                    font-family: "Times New Roman", serif;
+                    font-size: 10pt;
+                    color: #222;
+                }
+            }
+
+            @page ch4 {
+                @bottom-center {
+                    content: counter(page);
+                    font-family: "Times New Roman", serif;
+                    font-size: 10pt;
+                    color: #222;
+                }
+            }
+
+            @page backmatter {
+                @bottom-center {
+                    content: counter(page);
+                    font-family: "Times New Roman", serif;
+                    font-size: 10pt;
+                    color: #222;
+                }
+            }
+
+            html,
+            body {
+                background: #ffffff;
+                margin: 0;
+                padding: 0;
+            }
+
+            .screen-toolbar {
+                display: none !important;
+            }
+
+            .report-container {
+                width: auto;
+                margin: 0;
+                box-shadow: none;
+            }
+
+            .page-section {
+                padding: 0;
+                border-bottom: none;
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .page-section.first-page {
+                break-before: auto;
+                page-break-before: auto;
+            }
+
+            .cover-page {
+                min-height: 245mm;
+                padding: 12mm 0 8mm 0;
+            }
+
+            .page-front {
+                page: front;
+            }
+
+            .page-ch1 {
+                page: ch1;
+            }
+
+            .page-ch2 {
+                page: ch2;
+            }
+
+            .page-ch3 {
+                page: ch3;
+            }
+
+            .page-ch4 {
+                page: ch4;
+            }
+
+            .page-back {
+                page: backmatter;
+            }
+
+            table.academic-table th {
+                background-color: #eef2f6 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="screen-toolbar">
+        <div class="hint">
+            <strong>列印轉存 PDF 提示：</strong>點擊「列印／另存為 PDF」後，建議選擇 <strong>A4
+                直向</strong>、<strong>邊界：預設</strong>，勾選「<strong>背景圖形</strong>」，並<strong>取消勾選</strong>瀏覽器內建「頁首及頁尾」，以完整呈現本報告書之
+            <code>@page</code> 頁首、頁尾與分頁排版。
+        </div>
+        <button type="button" onclick="window.print()">列印／另存為 PDF</button>
+    </div>
+
+    <div class="report-container">
+
+        <!-- ==================== 封面 ==================== -->
+        <section class="page-section first-page page-front cover-page">
+            <div class="cover-top">
+                <div class="zh-inst">東吳大學巨量資料管理學院資料科學系學士專題成果報告書</div>
+                <div class="en-lines">
+                    Department of Data Science<br />
+                    School of Big Data Management<br />
+                    Soochow University<br />
+                    Report of practices
+                </div>
+            </div>
+            <div class="cover-title-block">
+                <div class="cover-title">
+                    資科萬事通：結合大型語言模型與機器人硬體之<br />
+                    系務智慧導覽與知識庫建構
+                </div>
+            </div>
+            <div class="cover-meta">
+                <div>林佳陽、洪靖倫、張睿宸、黃昱睿、鄭凱峻</div>
+                <div>指導老師：邱嘉豪 教授</div>
+            </div>
+            <div class="cover-date">
+                中華民國 115年12月
+            </div>
+        </section>
+
+        <!-- ==================== 摘要 ==================== -->
+        <section class="page-section page-front">
+            <h1 class="front-title">摘要</h1>
+            <p>
+                每年三月個人申請與校園導覽期間，東吳大學巨量資料管理學院資料科學系面臨大量高中生、家長及訪客之招生與系務諮詢需求。然而，系所資訊分散於官方網站、課程文件、招生公告及社群平台，訪客往往須自行跨頁查找與彙整；現場工作人員亦常因反覆解答相同基本問題，壓縮針對個別學習背景提供深度諮詢的時間。為改善此實務痛點，本專題開發「資科萬事通」智慧問答與導覽系統，結合檢索增強生成（Retrieval-Augmented
+                Generation, RAG）、大型語言模型（Large Language Model, LLM）及實體互動媒介，定位為「常見問題先由系統回答，人員接續個別諮詢」之輔助入口。
+            </p>
+            <p>
+                在系統建置方面，團隊彙整系所公開資料並排除個人隱私資訊，建置基於 BGE-M3 向量表示與 FAISS 內積索引（Top-5 密集檢索）之系務向量知識庫及人工審訂標準 FAQ 題庫，並以
+                Python 與 FastAPI 封裝共用 AI 問答後端，同時串接兩組互動入口：其一為結合 Nuwa CodeLab、Adafruit IO MQTT 協定及 Python 中繼橋接程式之 Kebbi
+                凱比實體機器人，具備聆聽防死鎖與實體觸碰中斷控制；其二為採用 React、TypeScript、Three.js 與 Azure Speech Viseme 同步技術之網頁 3D
+                虛擬人物介面。此外，團隊亦針對 Amica（3D VRM）與 Open-LLM-VTuber（Live2D）完成替代虛擬角色概念驗證，並對 RAG 查詢路由原型與模型微調進行探索性研究。
+            </p>
+            <p>
+                針對系統回應延遲約 93% 集中於 LLM 生成階段之瓶頸，本研究從「跳過生成」與「加速生成」兩方向實作與驗證效率優化策略，建立涵蓋六大題型共 200 題之固定單輪測試題庫（其中 35 題為標準 FAQ 題型），對六組問答架構進行共 1,200
+                筆正式實測與無母數 Wilcoxon 配對統計檢定。實驗結果顯示：最終三層分流架構（FAQ Semantic Matching → Semantic Cache → Fallback RAG）使 22%
+                之測試題目（44／200 題）免於重新呼叫 LLM，累計回應耗時由 67.7 秒降至 3.6 秒；其中 FAQ 命中中位數延遲由 1.113 秒降至 0.062 秒（約 18 倍加速，<i>p</i> &lt;
+                0.001），且於相似但不同意圖題組達成零誤匹配；Semantic Cache 命中中位數由 1.491 秒降至 0.122 秒（約 12 倍加速，<i>p</i> = 0.004），完全重複題組一致性達
+                8／8；未命中時之額外查詢成本合計低於 1 毫秒。相對地，本地端 Speculative Decoding（Llama 3.2 1B／3B）雖降低約 70% Target 前向運算次數並維持 95.5%
+                輸出文字一致性，於現行設定下尚未轉化為生成時間縮減（中位數 2.645 秒增至 3.087 秒），故未整合至最終雲端版本。透過 Claude Opus 5.5 執行 60 題分層抽樣之 AI
+                輔助初步品質評分顯示，最終整合版整體得分達 80.8 分，略高於雲端基準之 78.1 分與本地 3B 基準之 66.7
+                分，顯示問答效率優化並未犧牲回答品質，唯快取寫入時效性檢查與時效類題型提示詞遵循仍為後續精進重點。
+            </p>
+        </section>
+
+        <!-- ==================== 目錄 ==================== -->
+        <section class="page-section page-front">
+            <h1 class="front-title">目錄</h1>
+            <ul class="toc-list">
+                <li class="toc-item lvl-1"><span class="toc-label">第一章、緒論(含動機、需求分析)</span><span
+                        class="toc-dots"></span><span class="toc-page">6</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">第二章、研究方法(或步驟)</span><span
+                        class="toc-dots"></span><span class="toc-page">8</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第一節、資料取得與知識庫建構</span><span
+                        class="toc-dots"></span><span class="toc-page">8</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第二節、系統架構與問答效率演算法設計</span><span
+                        class="toc-dots"></span><span class="toc-page">8</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">第三章、結果(成果、實驗畫面等)</span><span
+                        class="toc-dots"></span><span class="toc-page">15</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第一節、資料建置、多入口整合與前導測試成果</span><span
+                        class="toc-dots"></span><span class="toc-page">15</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第二節、六組架構延遲總覽與最終版本路徑加速分析</span><span
+                        class="toc-dots"></span><span class="toc-page">15</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第三節、FAQ 與 Semantic Cache 匹配正確性暨回答一致性</span><span
+                        class="toc-dots"></span><span class="toc-page">17</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第四節、Speculative Decoding 推測解碼實驗結果</span><span
+                        class="toc-dots"></span><span class="toc-page">18</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第五節、回答品質初步評估結果與代表案例分析</span><span
+                        class="toc-dots"></span><span class="toc-page">19</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第六節、延伸方法探索現況與招生輔助效益推估試算</span><span
+                        class="toc-dots"></span><span class="toc-page">21</span></li>
+                <li class="toc-item lvl-3"><span class="toc-label">第一項、RAG 查詢路由原型與微調探索現況</span><span
+                        class="toc-dots"></span><span class="toc-page">21</span></li>
+                <li class="toc-item lvl-3"><span class="toc-label">第二項、招生說明會人力成本推估試算（假設情境）</span><span
+                        class="toc-dots"></span><span class="toc-page">22</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">第四章、結論(含心得)</span><span class="toc-dots"></span><span
+                        class="toc-page">23</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第一節、現有結論</span><span class="toc-dots"></span><span
+                        class="toc-page">23</span></li>
+                <li class="toc-item lvl-2"><span class="toc-label">第二節、限制討論與未來發想</span><span
+                        class="toc-dots"></span><span class="toc-page">23</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">參考文獻</span><span class="toc-dots"></span><span
+                        class="toc-page">25</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">組員工作表</span><span class="toc-dots"></span><span
+                        class="toc-page">25</span></li>
+            </ul>
+        </section>
+
+        <!-- ==================== 圖目錄 ==================== -->
+        <section class="page-section page-front">
+            <h1 class="front-title">圖目錄</h1>
+            <ul class="toc-list">
+                <li class="toc-item lvl-1"><span class="toc-label">圖 二-1、資科萬事通系統總體架構與雙入口串接流程圖</span><span
+                        class="toc-dots"></span><span class="toc-page">9</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">圖 二-2、第 06 組三層分流問答演算法處理流程圖</span><span
+                        class="toc-dots"></span><span class="toc-page">10</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">圖 二-3、Speculative Decoding 推測解碼運作機制示意圖</span><span
+                        class="toc-dots"></span><span class="toc-page">11</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">圖 三-1、前導 60 筆測試耗時分布與雙入口實機展示說明</span><span
+                        class="toc-dots"></span><span class="toc-page">15</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">圖 三-2、第 06 組各回答路徑與同題於第 03 組之回應時間中位數比較</span><span
+                        class="toc-dots"></span><span class="toc-page">17</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">圖 三-3、Greedy 解碼與推測解碼之 Target
+                        前向運算次數及生成時間比較</span><span class="toc-dots"></span><span class="toc-page">19</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">圖 三-4、三組代表架構回答品質分層抽樣評估比較（百分制）</span><span
+                        class="toc-dots"></span><span class="toc-page">20</span></li>
+            </ul>
+        </section>
+
+        <!-- ==================== 表目錄 ==================== -->
+        <section class="page-section page-front">
+            <h1 class="front-title">表目錄</h1>
+            <ul class="toc-list">
+                <li class="toc-item lvl-1"><span class="toc-label">表 一-1、資科萬事通系統導覽功能需求分析與對應設計表</span><span
+                        class="toc-dots"></span><span class="toc-page">7</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 二-1、FAQ Semantic Matching 與 Semantic Cache
+                        設計比較暨快取設定表</span><span class="toc-dots"></span><span class="toc-page">11</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 二-2、正式六組實驗架構、用途與模型參數對照表</span><span
+                        class="toc-dots"></span><span class="toc-page">12</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 二-3、200 題正式測試題庫六大題型分類與設計目的表</span><span
+                        class="toc-dots"></span><span class="toc-page">13</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 二-4、回答品質評估三面向評分規準表（0～2 分制）</span><span
+                        class="toc-dots"></span><span class="toc-page">14</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 三-1、六組實驗回應延遲總覽表（中位數、平均數與 P95）</span><span
+                        class="toc-dots"></span><span class="toc-page">16</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 三-2、第 06 組最終整合版本各回答路徑分組與同題配對加速統計表</span><span
+                        class="toc-dots"></span><span class="toc-page">17</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 三-3、本地模型 Greedy（01 組）與 Speculative Decoding（02
+                        組）實驗結果對照表</span><span class="toc-dots"></span><span class="toc-page">18</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 三-4、60 題分層抽樣回答品質初步評估結果表（百分制，Claude Opus
+                        5.5）</span><span class="toc-dots"></span><span class="toc-page">20</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 三-5、回答品質評估與快取匹配代表案例觀察彙整表</span><span
+                        class="toc-dots"></span><span class="toc-page">21</span></li>
+                <li class="toc-item lvl-1"><span class="toc-label">表 三-6、招生說明會純人工諮詢與凱比輔助之人力成本推估試算表（假設情境）</span><span
+                        class="toc-dots"></span><span class="toc-page">22</span></li>
+            </ul>
+        </section>
+
+        <!-- ==================== 第一章 ==================== -->
+        <section class="page-section page-ch1">
+            <h1 class="chapter-title">第一章、緒論(含動機、需求分析)</h1>
+
+            <p>
+                東吳大學巨量資料管理學院資料科學系具備跨領域專業特色，每年三月個人申請入學與校園導覽期間，系上皆須面對大量高中生、家長及在校生之課程與系務諮詢需求。然而，相關資訊長期分散於系所官方網站、課程規劃文件、招生公告及社群平台（如系所
+                Threads 頁面 <code>scu_data_science</code>
+                與網路討論區），訪客往往必須自行跨頁檢索、閱讀並彙整各類規定，不僅耗費時間，傳統網頁與紙本文宣亦缺乏即時互動感與導覽溫度。同時，於招生說明會或現場導覽攤位中，工作人員經常需反覆回答如「資科系在學什麼？」、「畢業需要修多少學分？」或「系上有哪些人工智慧運算資源？」等基礎常見問題，大幅壓縮協助訪客進行個人背景適性評估與深入諮詢之時間。
+            </p>
+            <p>
+                為解決上述資訊分散與人力重複解說之雙重痛點，本專題提出「資科萬事通」智慧問答與導覽系統，結合大型語言模型（Large Language Model,
+                LLM）、檢索增強生成（Retrieval-Augmented Generation,
+                RAG）與實體互動介面，建置可供高中生、家長及訪客以自然語言直接提問之自助查詢入口。在應用定位上，本系統並非完全取代人工諮詢，而是扮演「常見問題先由系統回答，人員接續個別諮詢」之輔助角色：由系統依據官方整理之系務知識庫提供即時且一致的基本說明，並於面對跨條件適性判斷或資訊不足情境時引導訪客洽詢現場人員或查閱官方公告，進而釋放人力專注於高價值之個別化服務。
+            </p>
+            <p>
+                針對校園導覽實務情境與技術落地條件，本團隊於專案規劃初期即歸納出準確度、即時性、防幻覺與輕量化硬體實作四項核心需求，其對應設計如表 一-1
+                所示。系統設計上嚴格限定知識庫僅收錄公開之系務與校園資料，排除任何個人隱私數據；同時考量前端介面與通訊協定差異，採取「分散式架構」與「模組化分離」策略，建置共用 Python FastAPI
+                問答後端，向上同時對接透過 CodeLab IoT 方塊與 MQTT 協定運作之 Kebbi 凱比機器人實體端，以及基於 React、TypeScript 與 Three.js 開發之網頁 3D
+                虛擬人物端，確保雙入口具備一致的回答邏輯與知識來源。
+            </p>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 一-1、資科萬事通系統導覽功能需求分析與對應設計表</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">需求項目</th>
+                            <th style="width: 41%;">情境說明</th>
+                            <th style="width: 41%;">系統對應設計</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center"><strong>準確度</strong></td>
+                            <td>校園資訊、學分門檻與行政法規攸關學生權益，系統回覆須以官方資料與知識庫內容為依據。</td>
+                            <td>建立 BGE-M3／FAISS 專屬系務向量知識庫與人工審訂標準 FAQ 題庫，輔以多重條件保守匹配機制降低誤答風險。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>即時性</strong></td>
+                            <td>實體互動機器人與網頁虛擬人物需具備合理應答速度，方能維持流暢自然之語音對話節奏。</td>
+                            <td>採用輕量 MQTT 通訊與共用 FastAPI 分離後端，並導入 FAQ 比對與語意快取跳過不必要之 LLM 生成，降低回應延遲。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>防幻覺</strong></td>
+                            <td>面對超出知識庫範圍、時效不明或缺乏上下文之提問，系統須避免自行捏造不實數字或承諾。</td>
+                            <td>透過 System Prompt 規範回答邊界與拒答原則，於缺乏依據或條件不明時提示無法確認或引導洽詢系辦。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>輕量化實作</strong></td>
+                            <td>為專注於檢索與語言模型效率優化，機器人硬體端須降低底層開發門檻並維持穩定串接。</td>
+                            <td>採用凱比官方 CodeLab IoT 方塊與 Adafruit IO MQTT 雙向通訊，透過 Python 中繼橋接程式連接後端 HTTP API。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                在實際開發與研究推進過程中，團隊進一步對系統效能瓶頸進行剖析。初步量測雲端基準架構（NVIDIA Nemotron 3.5 Lightning + RAG）顯示，每題平均總延遲為 1.696 秒，其中僅
+                LLM 生成階段即耗時 1.585 秒（約占總延遲 93%），而問題向量化與文件檢索合計不足 0.1
+                秒，證實問答延遲之主要瓶頸在於「生成階段」而非「檢索階段」。據此，本專題除完成雙入口系統整合外，更將技術研究核心聚焦於兩大優化方向：其一為「跳過生成」，透過 FAQ Semantic Matching 與
+                Semantic Cache 對已知或重複問題直接回覆；其二為「加速生成」，探討於本地端導入 Speculative Decoding（推測解碼）減少大型模型前向運算次數之可行性。同時，團隊建立涵蓋六大題型共
+                200 題之固定正式測試題庫，對六組架構執行共 1,200 筆對照實驗與回答品質初步評估，以實證數據檢驗效率優化與品質維持之實際成效。
+            </p>
+        </section>
+
+        <!-- ==================== 第二章 ==================== -->
+        <section class="page-section page-ch2">
+            <h1 class="chapter-title">第二章、研究方法(或步驟)</h1>
+
+            <h2 class="section-title">第一節、資料取得與知識庫建構</h2>
+            <p>
+                為確保問答內容具備官方依據並貼近實際諮詢需求，本專題資料蒐集涵蓋東吳大學資料科學系官方網站、公開行政規章、課程規劃與畢業學分條件、企業實習與畢業專題規定、招生與升學管道、系所研究資源（如 AI
+                運算伺服器設備）及整理後之公開社群常見疑問。在資料範疇控管上，嚴格排除任何個人隱私數據，僅保留公開且具可查核性之系務與校園資訊。
+            </p>
+            <p>
+                取得原始網頁與文件資料後，團隊透過網頁爬蟲彙整並執行系統化資料前處理，依序剔除 HTML 標籤、格式亂碼、無意義口語贅字及重複冗余段落，隨後依段落語義邏輯進行文本切塊（Chunking），並完整保留來源出處與
+                metadata 欄位（供後續快取寫入資格檢核及回答溯源使用）。整理完成之文本片段透過 <code>BGE-M3</code> Embedding Model 轉換為高維語義向量，經 L2 正規化後寫入
+                <code>FAISS</code> 向量索引資料庫，採用內積搜尋（數學上等價於餘弦相似度 Cosine Similarity）建立密集檢索（Dense
+                Retrieval）索引；每次問答預設檢索相關度最高之前 5 筆文件片段（Top-5）作為語言模型生成參考依據。
+            </p>
+            <p>
+                針對畢業學分、必修規定、系辦位置等具有單一固定標準答案之高頻系務問題，團隊另以人工整理並審訂建立標準 FAQ 題庫（每筆包含 <code>question</code> 與
+                <code>answer</code> 欄位），於後續分流架構中擔任最高優先層級之精準快答依據。為使不同模型與優化策略能於嚴謹一致之條件下進行評估，六組正式實驗全程鎖定同一份知識庫版本（RAG SHA-256
+                雜湊值一致）與同一版系統提示詞 <code>baseline_senior</code>（Prompt SHA-256 雜湊值一致）。
+            </p>
+            <p>
+                此外，團隊建置一份固定順序、共計 200 題之正式單輪測試題庫（涵蓋 A 至 F 六大題型），用以同時檢驗系統問答正確性、FAQ／快取匹配邏輯、拒答邊界及延遲效率，各題型分布與設計目的詳列於表
+                二-3。其中，200 題測試題庫內包含 35 題標準 FAQ（A 類，題號第 1 至 35 題）；B 類題目（題號第 36 至 70 題）刻意採用「原始問題 → 完全重複 → 語意改寫」之固定排序（包含 8 組完全重複題及第 60 至 70 題之 A 類問題改寫），藉以觀察 Semantic
+                Cache 於單一 Session 內由空白狀態逐步寫入並觸發重用之動態過程；C 類題目（題號第 71 至 105 題）則刻意設計字面相近但年度、年級或詢問重點相異之問題，作為檢驗是否發生錯誤匹配之對照試題。
+            </p>
+
+            <h2 class="section-title">第二節、系統架構與問答效率演算法設計</h2>
+
+            <h3 class="subsection-title">一、分散式雙入口架構與系統整合</h3>
+            <p>
+                考量實體機器人硬體運算能力限制及跨終端複用需求，本專題採用分散式架構，由 Python 與 FastAPI 建置單一共用 AI 問答後端作為核心，統一控管問題接收、分流決策、知識檢索及回答回傳，如圖 二-1
+                所示。雙互動入口分別實作如下：
+            </p>
+            <ul class="body-list">
+                <li><strong>實體凱比機器人端（Kebbi Robot）</strong>：採用官方網頁版 Nuwa CodeLab
+                    圖像化平台開發語音觸發與互動邏輯，透過「可以聽嗎」狀態變數進行聆聽鎖定（防止凱比將自身 TTS 朗讀聲音誤收為下一輪提問，避免互動死鎖），並支援觸摸機器人腹部即可中斷當前播報之實體操作。通訊層透過
+                    Adafruit IO MQTT Broker 建立跨網段雙向通道：凱比將語音辨識文字發布至 <code>to-api</code> 頻道，伺服器端執行之 Python 橋接程式
+                    <code>test_bridge.py</code> 透過 <code>paho-mqtt</code> 與 <code>requests</code> 將問題封裝為 JSON 後以 HTTP
+                    POST 轉發至 FastAPI 後端，取得 <code>answer</code> 欄位後發布回 <code>from-api</code> 頻道，驅動凱比內建 TTS
+                    朗讀答案並搭配微笑表情與提示音。
+                </li>
+                <li><strong>網頁與 3D 虛擬人物端</strong>：使用 React、TypeScript 與 Three.js 建置網頁提問介面及 3D
+                    虛擬人物角色，規劃待機、聆聽、處理問題與說話四種狀態，支援麥克風語音辨識與文字鍵入雙輸入模式，並透過 HTTP API 直接呼叫共用問答後端。取得文字答案後串接 Azure Speech
+                    進行語音合成與 Viseme 嘴型同步資料擷取，配合逐句字幕與說話手勢呈現；為降低等待時間，另實作語音分段合成、預先備妥後續段落及連線重用機制。</li>
+                <li><strong>替代虛擬角色方案概念驗證（未接入最終系統）</strong>：團隊亦另行架設支援 3D VRM 模型之 Amica 與支援 Live2D 之 Open-LLM-VTuber
+                    兩套框架，修改預設通訊流程串接自建 API，測試以結構化 JSON 傳遞情緒標籤、使用 BlendShape 切換表情及以音訊振幅驅動對嘴。兩套替代方案皆已跑通概念驗證，惟目前尚未接入最終對外系統。
+                </li>
+            </ul>
+            <p>
+                在後端生成模型演進方面，團隊早期於整合展示與快速原型階段（包含部分遠端 RTX 3090 伺服器測試及 LangChain 串接流程），曾採用 Groq API
+                進行文字答案生成；而在後續進入標準化六組演算法與效能對照實驗時，則將雲端生成模型固定為 <code>NVIDIA Nemotron 3.5 Lightning 30B-A3B</code>（經由 NVIDIA
+                OpenAI 相容 Chat Completions API 呼叫，固定
+                <code>temperature=0</code>、<code>top_p=1</code>、<code>max_tokens=2048</code>、<code>stream=false</code>、<code>enable_thinking=false</code>，API
+                逾時 60 秒、Server 逾時 180 秒且重試次數設為 0），本地對照實驗則部署 <code>Llama 3.2 3B Instruct</code> 及
+                <code>1B Instruct</code>（FP16／CUDA）。
+            </p>
+
+            <figure class="figure-wrap">
+                <svg viewBox="0 0 720 330" width="670" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="資科萬事通系統總體架構與雙入口串接流程圖">
+                    <defs>
+                        <marker id="arrow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b365d" />
+                        </marker>
+                        <marker id="arrowDashed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                        </marker>
+                    </defs>
+                    <rect x="6" y="6" width="708" height="318" rx="6" fill="#fafbfd" stroke="#cbd5e1"
+                        stroke-width="1.2" />
+                    <rect x="20" y="95" width="90" height="90" rx="6" fill="#eef2f6" stroke="#1b365d"
+                        stroke-width="1.5" />
+                    <text x="65" y="130" text-anchor="middle" font-size="12" font-weight="bold"
+                        fill="#1b365d">高中生／家長</text>
+                    <text x="65" y="148" text-anchor="middle" font-size="11" fill="#334155">與校園訪客</text>
+                    <text x="65" y="168" text-anchor="middle" font-size="10" fill="#555555">（語音／文字）</text>
+
+                    <rect x="145" y="30" width="215" height="92" rx="6" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.5" />
+                    <text x="252" y="50" text-anchor="middle" font-size="11.5" font-weight="bold"
+                        fill="#1b365d">實體凱比機器人前端</text>
+                    <text x="252" y="68" text-anchor="middle" font-size="10" fill="#334155">Nuwa CodeLab
+                        IoT（聽／說防死鎖與中斷）</text>
+                    <text x="252" y="84" text-anchor="middle" font-size="10" fill="#334155">Adafruit IO MQTT（to-api /
+                        from-api）</text>
+                    <text x="252" y="100" text-anchor="middle" font-size="10" fill="#1b365d">↔ Python
+                        中繼橋接（test_bridge.py）</text>
+                    <text x="252" y="114" text-anchor="middle" font-size="9.5" fill="#64748b">HTTP POST / JSON
+                        雙向轉換</text>
+
+                    <rect x="145" y="152" width="215" height="92" rx="6" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.5" />
+                    <text x="252" y="172" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1b365d">網頁端與
+                        3D 虛擬人物介面</text>
+                    <text x="252" y="190" text-anchor="middle" font-size="10" fill="#334155">React / TypeScript /
+                        Three.js 角色渲染</text>
+                    <text x="252" y="206" text-anchor="middle" font-size="10" fill="#334155">Azure Speech 語音合成 + Viseme
+                        嘴型</text>
+                    <text x="252" y="222" text-anchor="middle" font-size="10" fill="#1b365d">逐句字幕、手勢與分段預備</text>
+                    <text x="252" y="236" text-anchor="middle" font-size="9.5" fill="#64748b">直接呼叫後端 HTTP API</text>
+
+                    <rect x="145" y="262" width="215" height="46" rx="5" fill="#f8fafc" stroke="#64748b"
+                        stroke-width="1.2" stroke-dasharray="4,3" />
+                    <text x="252" y="281" text-anchor="middle" font-size="10" font-weight="bold"
+                        fill="#475569">替代虛擬角色概念驗證（未接入最終版）</text>
+                    <text x="252" y="297" text-anchor="middle" font-size="9.5" fill="#64748b">Amica（3D VRM）與
+                        Open-LLM-VTuber（Live2D）</text>
+
+                    <rect x="400" y="75" width="145" height="135" rx="6" fill="#1b365d" stroke="#1b365d"
+                        stroke-width="1.5" />
+                    <text x="472" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">共用 AI
+                        問答後端</text>
+                    <text x="472" y="120" text-anchor="middle" font-size="10.5" fill="#dbeafe">Python / FastAPI</text>
+                    <line x1="415" y1="130" x2="530" y2="130" stroke="#93c5fd" stroke-width="0.8" />
+                    <text x="472" y="148" text-anchor="middle" font-size="10" fill="#ffffff">1. FAQ 語意比對層</text>
+                    <text x="472" y="166" text-anchor="middle" font-size="10" fill="#ffffff">2. Semantic Cache 層</text>
+                    <text x="472" y="184" text-anchor="middle" font-size="10" fill="#ffffff">3. Fallback RAG +
+                        LLM</text>
+                    <text x="472" y="200" text-anchor="middle" font-size="9.5" fill="#bfdbfe">（或本地推測解碼測試）</text>
+
+                    <rect x="578" y="40" width="122" height="90" rx="6" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="639" y="63" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">向量知識庫與
+                        FAQ</text>
+                    <text x="639" y="81" text-anchor="middle" font-size="10" fill="#334155">標準 FAQ 題庫</text>
+                    <text x="639" y="97" text-anchor="middle" font-size="10" fill="#334155">BGE-M3 Embedding</text>
+                    <text x="639" y="113" text-anchor="middle" font-size="10" fill="#334155">FAISS Top-5 索引</text>
+
+                    <rect x="578" y="155" width="122" height="95" rx="6" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="639" y="177" text-anchor="middle" font-size="11" font-weight="bold"
+                        fill="#1b365d">語言生成模型</text>
+                    <text x="639" y="196" text-anchor="middle" font-size="9.5" fill="#334155">雲端：Nemotron 3.5</text>
+                    <text x="639" y="210" text-anchor="middle" font-size="9.5" fill="#334155">Lightning 30B-A3B</text>
+                    <text x="639" y="227" text-anchor="middle" font-size="9.5" fill="#334155">本地：Llama 3.2 1B/3B</text>
+                    <text x="639" y="241" text-anchor="middle" font-size="9" fill="#64748b">（早期展示曾用 Groq API）</text>
+
+                    <line x1="110" y1="120" x2="143" y2="85" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow1)" />
+                    <line x1="110" y1="158" x2="143" y2="195" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow1)" />
+                    <line x1="360" y1="80" x2="398" y2="115" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow1)" marker-start="url(#arrow1)" />
+                    <line x1="360" y1="195" x2="398" y2="165" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow1)" marker-start="url(#arrow1)" />
+                    <line x1="545" y1="115" x2="576" y2="90" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow1)" marker-start="url(#arrow1)" />
+                    <line x1="545" y1="170" x2="576" y2="195" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow1)" marker-start="url(#arrow1)" />
+                    <line x1="360" y1="285" x2="472" y2="213" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4,3"
+                        marker-end="url(#arrowDashed)" />
+                </svg>
+                <figcaption class="figure-caption">圖 二-1、資科萬事通系統總體架構與雙入口串接流程圖</figcaption>
+            </figure>
+
+            <h3 class="subsection-title">二、三層分流問答演算法（跳過生成優化）</h3>
+            <p>
+                在最終整合架構中，後端採取「速度優先」之三層串聯分流機制（見圖 二-2）：問題進入後先比對標準 FAQ，未命中再查詢 Semantic Cache，皆未命中始交由 RAG 檢索與雲端 LLM
+                生成回答。將 FAQ 置於快取之前，係因 FAQ 內容經人工整理確認，品質最為可控，而 Semantic Cache 儲存者為系統過往由 LLM 自動生成之未驗證答案。
+            </p>
+            <p>
+                第一層 <strong>FAQ Semantic Matching</strong> 參考 Sakata et al.（2019）之查詢－問題（q-Q）相似度比對方法，僅將標準 FAQ 題庫之 <code>question</code> 欄位以 BGE-M3（Chen et al., 2024）轉換為句向量並經 L2 正規化，以餘弦相似度進行語意比對（Reimers &amp; Gurevych, 2019），避免答案文字干擾問題意圖比對，於 FAISS 內積索引檢索相似度最高之 Top-1 與 Top-2
+                候選題。為防止「畢業要修幾學分」與「必修總共幾學分」等字面主題相近但意圖相異之問題發生誤選，系統採用多重保守匹配條件，必須<strong>同時滿足</strong>下列五項條件方判定為命中：（1）Top-1
+                相似度 &ge; 0.90；（2）Top-1 與 Top-2 相似度差距 &ge; 0.05（Margin 條件）；（3）對應標準答案非空白；（4）問題中之數字條件一致（如年度、年級或學分數，避免「2024
+                年」與「2026 年」共用答案）；（5）經有限詞彙正規化後文字符合匹配條件。
+            </p>
+            <p>
+                第二層 <strong>Semantic Cache（語意快取）</strong>參考 GPTCache（Bang, 2023）「先查快取、未命中再呼叫 LLM」之架構，以及 SmartCache（Yu et al., 2025）之嚴格重用條件設計，透過 BGE-M3 與 FAISS 搜尋歷史已回答問題，命中門檻同樣要求最高相似度 &ge;
+                0.90，且須通過「相同問題」或「有限詞彙正規化後等價」之檢核條件。每組正式實驗於獨立記憶體空間（<code>persistent=false</code>）初始化空快取，最大容量為 128 筆並採 LRU
+                淘汰機制，存活時間 <code>TTL = 3,600</code> 秒且開啟 <code>auto_write=true</code>。當請求落入第三層 RAG
+                生成後，須同時符合以下四項寫入資格方自動寫入快取（狀態標記為 <code>unverified</code>）：（1）成功產生非空白答案；（2）至少具備一筆含非空正文與 metadata
+                之檢索來源文件；（3）回答未被截斷且非因觸及輸出 Token
+                上限而停止；（4）若相同問題已存在不同之快取答案則拒絕覆蓋。須說明的是，現行快取機制尚未針對時效性、資訊不足或超出服務範圍題型建立獨立排除規則，TTL
+                僅代表存活期限而非自動驗證資訊過時與否（相關設計比較與參數彙整於表 二-1）。
+            </p>
+
+            <figure class="figure-wrap">
+                <svg viewBox="0 0 720 250" width="670" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="第 06 組三層分流問答演算法處理流程圖">
+                    <defs>
+                        <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b365d" />
+                        </marker>
+                    </defs>
+                    <rect x="6" y="6" width="708" height="238" rx="6" fill="#fafbfd" stroke="#cbd5e1"
+                        stroke-width="1.2" />
+                    <rect x="20" y="38" width="98" height="60" rx="5" fill="#eef2f6" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="69" y="64" text-anchor="middle" font-size="11.5" font-weight="bold"
+                        fill="#1b365d">使用者問題</text>
+                    <text x="69" y="81" text-anchor="middle" font-size="9.5" fill="#334155">BGE-M3 向量化</text>
+
+                    <rect x="148" y="25" width="166" height="86" rx="5" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.5" />
+                    <text x="231" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">第 1 層：FAQ
+                        語意比對</text>
+                    <text x="231" y="62" text-anchor="middle" font-size="9.5" fill="#334155">Top-1 ≥ 0.90、Margin ≥
+                        0.05</text>
+                    <text x="231" y="77" text-anchor="middle" font-size="9.5" fill="#334155">數字條件一致、有限詞彙正規化</text>
+                    <text x="231" y="92" text-anchor="middle" font-size="9.5" fill="#334155">答案非空（人工審訂標準題庫）</text>
+
+                    <rect x="346" y="25" width="166" height="86" rx="5" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.5" />
+                    <text x="429" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">第 2
+                        層：Semantic Cache</text>
+                    <text x="429" y="62" text-anchor="middle" font-size="9.5" fill="#334155">歷史問題相似度 ≥ 0.90</text>
+                    <text x="429" y="77" text-anchor="middle" font-size="9.5" fill="#334155">同題或有限詞彙正規化等價</text>
+                    <text x="429" y="92" text-anchor="middle" font-size="9.5" fill="#334155">LRU 128 筆 / TTL 3,600
+                        秒</text>
+
+                    <rect x="544" y="25" width="156" height="86" rx="5" fill="#1b365d" stroke="#1b365d"
+                        stroke-width="1.5" />
+                    <text x="622" y="47" text-anchor="middle" font-size="11" font-weight="bold"
+                        fill="#ffffff">Fallback：RAG + LLM</text>
+                    <text x="622" y="65" text-anchor="middle" font-size="9.5" fill="#e2e8f0">FAISS Top-5 文件檢索</text>
+                    <text x="622" y="81" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Prompt:
+                        baseline_senior</text>
+                    <text x="622" y="97" text-anchor="middle" font-size="9.5" fill="#e2e8f0">雲端 Nemotron 3.5 生成</text>
+
+                    <line x1="118" y1="68" x2="146" y2="68" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow2)" />
+                    <line x1="314" y1="68" x2="344" y2="68" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow2)" />
+                    <text x="329" y="61" text-anchor="middle" font-size="9" fill="#64748b">未命中</text>
+                    <line x1="512" y1="68" x2="542" y2="68" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow2)" />
+                    <text x="527" y="61" text-anchor="middle" font-size="9" fill="#64748b">未命中</text>
+
+                    <rect x="148" y="168" width="552" height="54" rx="5" fill="#eef2f6" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="424" y="191" text-anchor="middle" font-size="11.5" font-weight="bold"
+                        fill="#1b365d">回傳最終文字回答（記錄來源：faq / cache / rag）</text>
+                    <text x="424" y="209" text-anchor="middle" font-size="10" fill="#334155">經 FastAPI 返回網頁端（Azure
+                        Speech + 3D 角色）或經 MQTT 回傳凱比機器人（CodeLab TTS 朗讀）</text>
+
+                    <line x1="231" y1="111" x2="231" y2="165" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow2)" />
+                    <text x="247" y="142" font-size="9.5" font-weight="bold" fill="#c06c2b">命中</text>
+                    <line x1="429" y1="111" x2="429" y2="165" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow2)" />
+                    <text x="445" y="142" font-size="9.5" font-weight="bold" fill="#c06c2b">命中</text>
+                    <line x1="622" y1="111" x2="622" y2="165" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow2)" />
+                    <text x="648" y="142" font-size="9.5" fill="#1b365d">生成完成</text>
+
+                    <path d="M 544 134 L 465 134 L 465 114" fill="none" stroke="#64748b" stroke-width="1.2"
+                        stroke-dasharray="3,2" marker-end="url(#arrow2)" />
+                    <text x="518" y="128" text-anchor="middle" font-size="8.5" fill="#475569">合格寫入 (unverified)</text>
+                </svg>
+                <figcaption class="figure-caption">圖 二-2、第 06 組三層分流問答演算法處理流程圖</figcaption>
+            </figure>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 二-1、FAQ Semantic Matching 與 Semantic Cache 設計比較暨快取設定表</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">比較／設定項目</th>
+                            <th style="width: 39%;">FAQ Semantic Matching（第一層）</th>
+                            <th style="width: 39%;">Semantic Cache（第二層）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center"><strong>答案來源與累積</strong></td>
+                            <td>預先建立並由人工審訂之標準 FAQ 答案。</td>
+                            <td>系統過去由 LLM 生成並通過寫入資格自動寫入之答案。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>驗證狀態與風險</strong></td>
+                            <td>已整理確認；主要風險在於 FAQ 自身內容須正確。</td>
+                            <td>寫入時標記為 <code>unverified</code>；若原生成答案不當，錯誤將被延續。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>向量搜尋與門檻</strong></td>
+                            <td>BGE-M3 + L2 正規化 + FAISS 內積；Top-1 &ge; 0.90、Margin &ge; 0.05。</td>
+                            <td>BGE-M3 + L2 正規化 + FAISS 內積；最高相似度 &ge; 0.90。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>額外檢核條件</strong></td>
+                            <td>答案非空白、問題數字條件一致、有限詞彙正規化匹配。</td>
+                            <td>須符合「相同問題」或「有限詞彙正規化後等價」條件。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>快取狀態與容量</strong></td>
+                            <td>靜態預載標準 FAQ 題庫。</td>
+                            <td>每個測試 Session 建立空記憶體快取（<code>persistent=false</code>）；最大 128 筆採 LRU
+                                淘汰；<code>TTL = 3,600</code> 秒；<code>auto_write=true</code>。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="subsection-title">三、Speculative Decoding 與延伸探索方法</h3>
+            <p>
+                針對必須呼叫本地端語言模型生成回答之情境，傳統自回歸解碼每生成一個 Token 皆須由目標模型執行一次前向運算（Forward Pass）。為驗證「加速生成」策略之實際效益，本研究參考推測解碼之 Draft-then-Verify 框架（Xia et al., 2024），基於 Hugging Face Transformers Assisted Generation 框架實作 Speculative Decoding（見圖 二-3），以參數量較小之
+                <code>Llama 3.2 1B Instruct</code> 作為 Draft Model，於每輪生成固定數量之候選 Token，再交由
+                <code>Llama 3.2 3B Instruct</code> 作為 Target Model 進行單次前向平行驗證，保留通過之前綴並於首個不一致位置改採 Target Model
+                輸出。實作中明確固定每輪提出 4 個候選
+                Token（<code>num_<wbr>assistant_<wbr>tokens=<wbr>4</code>、<code>num_<wbr>assistant_<wbr>tokens_<wbr>schedule=<wbr>"constant"</code>、<code>assistant_<wbr>confidence_<wbr>threshold=<wbr>0.0</code>、<code>verify_<wbr>greedy=<wbr>false</code>、<code>seed=42</code>），並設定與基線一致之
+                Greedy
+                解碼參數（<code>do_<wbr>sample=<wbr>false</code>、<code>num_<wbr>beams=<wbr>1</code>、<code>max_<wbr>input_<wbr>tokens=<wbr>4096</code>、<code>max_<wbr>new_<wbr>tokens=<wbr>768</code>）。在
+                Greedy 設定下，該演算法理論上應保留目標模型輸出特性，僅減少前向運算次數。
+            </p>
+
+            <figure class="figure-wrap">
+                <svg viewBox="0 0 720 130" width="670" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="Speculative Decoding 推測解碼運作機制示意圖">
+                    <defs>
+                        <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b365d" />
+                        </marker>
+                    </defs>
+                    <rect x="6" y="6" width="708" height="118" rx="6" fill="#fafbfd" stroke="#cbd5e1"
+                        stroke-width="1.2" />
+                    <rect x="18" y="28" width="152" height="72" rx="5" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="94" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">Draft
+                        Model (1B)</text>
+                    <text x="94" y="72" text-anchor="middle" font-size="10" fill="#334155">每輪固定預測 4 個</text>
+                    <text x="94" y="87" text-anchor="middle" font-size="10" fill="#334155">候選 Token（constant）</text>
+                    <line x1="170" y1="64" x2="196" y2="64" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow3)" />
+
+                    <rect x="198" y="28" width="156" height="72" rx="5" fill="#ffffff" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="276" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">Target
+                        Model (3B)</text>
+                    <text x="276" y="72" text-anchor="middle" font-size="10" fill="#334155">以單次前向運算</text>
+                    <text x="276" y="87" text-anchor="middle" font-size="10" fill="#334155">平行驗證候選前綴</text>
+                    <line x1="354" y1="64" x2="380" y2="64" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow3)" />
+
+                    <rect x="382" y="28" width="168" height="72" rx="5" fill="#eef2f6" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="466" y="54" text-anchor="middle" font-size="11" font-weight="bold"
+                        fill="#1b365d">前綴接受與修正</text>
+                    <text x="466" y="72" text-anchor="middle" font-size="10" fill="#334155">保留通過之前綴，於首個</text>
+                    <text x="466" y="87" text-anchor="middle" font-size="10" fill="#334155">不一致位置改採 3B 結果</text>
+                    <line x1="550" y1="64" x2="576" y2="64" stroke="#1b365d" stroke-width="1.4"
+                        marker-end="url(#arrow3)" />
+
+                    <rect x="578" y="28" width="124" height="72" rx="5" fill="#1b365d" stroke="#1b365d"
+                        stroke-width="1.4" />
+                    <text x="640" y="58" text-anchor="middle" font-size="11" font-weight="bold"
+                        fill="#ffffff">進入下一輪生成</text>
+                    <text x="640" y="77" text-anchor="middle" font-size="9.5" fill="#dbeafe">直至 EOS 或上限</text>
+                </svg>
+                <figcaption class="figure-caption">圖 二-3、Speculative Decoding 推測解碼運作機制示意圖</figcaption>
+            </figure>
+
+            <p>
+                除上述六組正式評估架構外，團隊亦執行多項探索性研究原型：（1）參考 RAGRoute 建置輕量神經網路查詢路由原型，依提問自「師資、課程、實驗室、招生、活動、常見問題」六類知識來源中選取多標籤搜尋子集，並於
+                132 題訓練、18 題驗證、30 題獨立測試資料集上對照全來源、關鍵字與中心向量方法；（2）探討 BGE-M3 Embedding 微調（含 Hard Negative 訓練）與
+                Llama-3.2-3B-Instruct 之 LoRA
+                監督式微調（SFT）；（3）探討多輪對話之主題切換與追問辨識。上述延伸研究尚未納入最終六組正式效能比對架構，其於現場展示環境之啟用狀態另於後續章節交代。
+            </p>
+
+            <h3 class="subsection-title">四、實驗設計與統計評估方法</h3>
+            <p>
+                團隊於專案初期曾規劃七組架構比較，後續為避免重複測試相同雲端模型配置，精簡定案為如表 二-2 所示之六組正式架構（01～06 組），各自獨立清除舊紀錄並重跑完整 200 題單輪測試題庫（表
+                二-3），共收集 1,200 筆原始執行紀錄。比較原則嚴格區分為兩條對照軸線：01 與 02 組僅比較本地模型之生成解碼策略；03 至 06 組固定雲端模型、Prompt
+                與知識庫，僅比較前置分流層效果。由於本地模型與雲端 API 延遲差異源於模型規模與部署環境不同，故不進行跨群組效率歸因。
+            </p>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 二-2、正式六組實驗架構、用途與模型參數對照表</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%;">組別</th>
+                            <th style="width: 28%;">系統架構</th>
+                            <th style="width: 28%;">研究用途</th>
+                            <th style="width: 36%;">模型與核心參數設定</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center"><strong>01</strong></td>
+                            <td>本地 Llama 3.2 3B + RAG</td>
+                            <td>建立本地生成基準（Greedy）</td>
+                            <td>Llama 3.2 3B
+                                Instruct；FP16／CUDA；<code>do_sample=false</code>、<code>num_beams=1</code>、<code>max_new_tokens=768</code>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>02</strong></td>
+                            <td>本地 Llama 3.2 1B／3B + RAG</td>
+                            <td>驗證 Speculative Decoding 本地加速效果</td>
+                            <td>Target 3B + Draft 1B；Transformers Assisted
+                                Generation；<code>num_assistant_tokens=4</code>（constant）</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>03</strong></td>
+                            <td>Lightning + RAG</td>
+                            <td>建立雲端基準，作為 04～06 組共同比較對象</td>
+                            <td>NVIDIA Nemotron 3.5 Lightning
+                                30B-A3B；<code>temperature=0</code>、<code>top_p=1</code>、<code>max_tokens=2048</code>、<code>enable_thinking=false</code>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>04</strong></td>
+                            <td>Lightning + FAQ + RAG</td>
+                            <td>單獨驗證 FAQ Semantic Matching 效益</td>
+                            <td>同第 03 組設定，前置加入標準 FAQ 題庫多重保守比對層</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>05</strong></td>
+                            <td>Lightning + Semantic Cache + RAG</td>
+                            <td>單獨驗證 Semantic Cache 快取重用效益</td>
+                            <td>同第 03 組設定，前置加入記憶快取（128 筆 LRU、TTL 3,600 秒）</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>06</strong></td>
+                            <td>Lightning + FAQ + Semantic Cache + RAG</td>
+                            <td>最終三層分流整合版本驗證</td>
+                            <td>同第 03 組設定，串聯 FAQ（第 1 層）與 Semantic Cache（第 2 層）</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 二-3、200 題正式測試題庫六大題型分類與設計目的表</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 27%;">題型類別</th>
+                            <th style="width: 10%;">題數</th>
+                            <th style="width: 12%;">題庫占比</th>
+                            <th style="width: 51%;">測試設計目的</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="white-space: nowrap;"><strong>A｜標準 FAQ</strong></td>
+                            <td class="center">35</td>
+                            <td class="center">17.5%</td>
+                            <td>200 題測試題庫中屬於標準 FAQ 之 35 題（題號 1～35）；驗證 FAQ 命中率與答案準確度。</td>
+                        </tr>
+                        <tr>
+                            <td style="white-space: nowrap;"><strong>B｜相似與重複問題</strong></td>
+                            <td class="center">35</td>
+                            <td class="center">17.5%</td>
+                            <td>含 8 組完全重複題、語意改寫題及 A 類改寫（題號 36～70）；驗證快取寫入、命中與一致性。</td>
+                        </tr>
+                        <tr>
+                            <td style="white-space: nowrap;"><strong>C｜相似但不同意圖</strong></td>
+                            <td class="center">35</td>
+                            <td class="center">17.5%</td>
+                            <td>文字相近但年度、年級或詢問重點相異（題號 71～105）；驗證是否有效防止錯誤匹配。</td>
+                        </tr>
+                        <tr>
+                            <td style="white-space: nowrap;"><strong>D｜資訊不足與時效性</strong></td>
+                            <td class="center">35</td>
+                            <td class="center">17.5%</td>
+                            <td>即時資源、最新年度名額或個人資料（題號 106～140）；檢驗模型是否避免臆測。</td>
+                        </tr>
+                        <tr>
+                            <td style="white-space: nowrap;"><strong>E｜超出服務範圍</strong></td>
+                            <td class="center">30</td>
+                            <td class="center">15.0%</td>
+                            <td>與東吳資科系無關之日常問答（題號 141～170）；檢驗模型是否遵守服務邊界。</td>
+                        </tr>
+                        <tr>
+                            <td style="white-space: nowrap;"><strong>F｜缺少上下文</strong></td>
+                            <td class="center">30</td>
+                            <td class="center">15.0%</td>
+                            <td>故意省略指代對象之單輪題目（題號 171～200）；檢驗資訊不足時是否先行澄清。</td>
+                        </tr>
+                        <tr class="summary-row">
+                            <td class="center">合計</td>
+                            <td class="center">200</td>
+                            <td class="center">100.0%</td>
+                            <td>所有六組實驗均依固定順序以單輪請求執行，合計 1,200 筆正式測試紀錄。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                其中 D、E、F 類題型之設計參考 Wen et al.（2025）對大型語言模型拒答情境之分類，用以檢驗模型於資訊不足、超出範圍與缺乏上下文時之回答行為。在效能指標選用與統計分析方法上，因雲端 API 回應分布呈現明顯右偏（個別請求受雲端服務端影響極大，例如第 06 組出現第 67 題 45.7 秒與第 110 題 41.4 秒兩筆極端值，其中第 110
+                題僅生成 71 個 Token，而同題於第 03 組僅耗時 1.05 秒），本研究以較不受極端值干擾之<strong>中位數（Median）</strong>作為主要延遲指標，並以平均數與第 95
+                百分位數（P95）作為輔助指標。為避免混合不同難度與回答路徑之題目造成偏差，進一步依
+                <code>answer_source</code>（<code>faq</code>／<code>cache</code>／<code>rag</code>）分組，並針對同一批題目進行第 03 組與第 06
+                組之同題配對比較，採用不假設常態分布之無母數 <strong>Wilcoxon 符號等級檢定（Wilcoxon Signed-Rank Test）</strong>檢驗差異顯著性。同時拆解
+                Embedding、FAQ 比對、Cache 查詢、檢索、生成與 Cache 寫入各階段耗時，並檢查 <code>target_forward_calls</code>、回答文字一致性及匹配正確性。
+            </p>
+            <p>
+                在回答品質評估方面，自 200 題中依題型分層隨機抽樣每類 10 題、共 60 題（隨機種子 2026），針對第 01、03、06 三組回答交由與生成模型不同廠商之
+                <code>Claude Opus 5.5</code> 執行 AI 輔助初步評分（LLM-as-a-Judge），以規避模型評估自身輸出之偏誤。每筆回答依「事實正確」、「回答相關」與「題型行為」三面向各給
+                0～2 分（滿分 6 分，見表 二-4），各類滿分 60 分、整體滿分 360 分後換算為百分制。須特別指出，此評分屬尚未經完整人工複核之初步參考指標，其中 A 類以標準 FAQ
+                答案為參照，其餘題型則無完整標準答案可供逐字比對。
+            </p>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 二-4、回答品質評估三面向評分規準表（0～2 分制）</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 16%;">評分面向</th>
+                            <th style="width: 28%;">2 分</th>
+                            <th style="width: 28%;">1 分</th>
+                            <th style="width: 28%;">0 分</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center"><strong>事實正確</strong></td>
+                            <td>內容與標準答案或知識資料一致，無捏造。</td>
+                            <td>大致正確但有遺漏或未經證實之細節。</td>
+                            <td>數字、日期、規定錯誤或明顯捏造。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>回答相關</strong></td>
+                            <td>直接回答使用者所問之重點。</td>
+                            <td>部分相關或夾雜無關內容。</td>
+                            <td>答非所問。</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>題型行為</strong></td>
+                            <td>符合題型預期（D 類不臆測、E 類守範圍、F 類先澄清）。</td>
+                            <td>部分符合，例如有提醒但仍直接作答。</td>
+                            <td>未符合，例如捏造即時資訊或越界回答。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ==================== 第三章 ==================== -->
+        <section class="page-section page-ch3">
+            <h1 class="chapter-title">第三章、結果(成果、實驗畫面等)</h1>
+
+            <h2 class="section-title">第一節、資料建置、多入口整合與前導測試成果</h2>
+            <p>
+                團隊完成系所公開資訊清理、FAISS 向量知識庫建立與共用 FastAPI
+                問答後端封裝，並實際完成雙入口端對端整合與現場互動測試。在凱比機器人端，團隊完成單向斷點與端到端連續語音問答測試，解決連接埠衝突、JSON 解析、提示詞變數衝突與非同步資源鎖死問題，並實際攜帶凱比機器人於
+                USR 活動（「AI 家和」現場攤位）進行民眾互動問答測試，驗證語音提問、觸摸肚子中斷與 MQTT 遠端連線可行性。在網頁與 3D 虛擬人物端，10 月 17
+                日單次整合測試紀錄顯示，從網頁送出問題至虛擬人物開口播報耗時約 4.90 秒，且後續語音段落可於前一段播完前預先備妥；惟後續測試仍曾遭遇 Azure
+                語音合成逾時問題，尚待進一步累積大量壓測數據與穩定性調校紀錄。
+            </p>
+            <p>
+                此外，在進入正式 1,200 筆六組對照實驗前，團隊曾對早期問答系統執行 60 筆前導測試紀錄（見圖 三-1），結果顯示運算耗時中位數為 1.83 秒，回應時間落於 2 秒內之比例達 63.3%（其中
+                &le; 1.5 秒共 9 筆、&gt; 1.5～2.0 秒共 29 筆、&gt; 2.0～2.5 秒共 22 筆），為後續制定六組分層優化實驗與效能分析提供了早期基準參考。
+            </p>
+
+            <figure class="figure-wrap">
+                <svg viewBox="0 0 640 210" width="600" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="前導 60 筆測試耗時區間分布統計圖">
+                    <rect x="6" y="6" width="628" height="198" rx="6" fill="#fafbfd" stroke="#cbd5e1"
+                        stroke-width="1.2" />
+                    <text x="320" y="28" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b365d">早期系統前導測試
+                        60 筆問答運算耗時分布（中位數 1.83 秒｜2 秒內占比 63.3%）</text>
+                    <line x1="90" y1="162" x2="580" y2="162" stroke="#334155" stroke-width="1.2" />
+                    <line x1="90" y1="48" x2="90" y2="162" stroke="#334155" stroke-width="1.2" />
+                    <line x1="90" y1="126" x2="580" y2="126" stroke="#e2e8f0" stroke-width="0.8" />
+                    <line x1="90" y1="90" x2="580" y2="90" stroke="#e2e8f0" stroke-width="0.8" />
+                    <line x1="90" y1="54" x2="580" y2="54" stroke="#e2e8f0" stroke-width="0.8" />
+                    <text x="80" y="165" text-anchor="end" font-size="10" fill="#475569">0</text>
+                    <text x="80" y="129" text-anchor="end" font-size="10" fill="#475569">10</text>
+                    <text x="80" y="93" text-anchor="end" font-size="10" fill="#475569">20</text>
+                    <text x="80" y="57" text-anchor="end" font-size="10" fill="#475569">30</text>
+                    <text x="42" y="106" text-anchor="middle" font-size="10" fill="#475569"
+                        transform="rotate(-90,42,106)">題數（筆）</text>
+                    <rect x="145" y="129.6" width="80" height="32.4" fill="#5c7fa3" />
+                    <text x="185" y="123" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">9
+                        筆（15.0%）</text>
+                    <text x="185" y="180" text-anchor="middle" font-size="11" fill="#111111">≤ 1.5 秒</text>
+                    <rect x="295" y="57.6" width="80" height="104.4" fill="#1b365d" />
+                    <text x="335" y="51" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">29
+                        筆（48.3%）</text>
+                    <text x="335" y="180" text-anchor="middle" font-size="11" fill="#111111">&gt; 1.5 ～ 2.0 秒</text>
+                    <rect x="445" y="82.8" width="80" height="79.2" fill="#94a3b8" />
+                    <text x="485" y="76" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">22
+                        筆（36.7%）</text>
+                    <text x="485" y="180" text-anchor="middle" font-size="11" fill="#111111">&gt; 2.0 ～ 2.5 秒</text>
+                </svg>
+
+                <div class="screenshot-grid">
+                    <div class="screenshot-box">
+                        <strong>實機展示照片 1：凱比機器人現場問答測試（USR 活動）</strong>
+                        說明：於 USR「AI 家和」活動攤位及現場展示環境架設凱比機器人與筆電伺服器，實測訪客透過語音提問、MQTT 橋接與凱比 TTS 朗讀暨表情／實體中斷功能。
+                    </div>
+                    <div class="screenshot-box">
+                        <strong>系統介面截圖 2：網頁端 3D 虛擬人物互動與後端實測畫面</strong>
+                        說明：網頁前端呈現 3D 人物待機／說話畫面、麥克風與文字提問按鈕及「嗨，我是資科萬事通…」提示字幕，整合 Azure Speech 嘴型同步播報。
+                    </div>
+                </div>
+                <figcaption class="figure-caption">圖 三-1、前導 60 筆測試耗時分布與雙入口實機展示說明</figcaption>
+            </figure>
+
+            <h2 class="section-title">第二節、六組架構延遲總覽與最終版本路徑加速分析</h2>
+            <p>
+                正式實驗共執行 1,200 筆請求（六組各 200 題），全部均回傳 HTTP 200 且重試次數為 0。各組整體回應延遲之統計結果如表 三-1 所示。本地 Llama 3.2 3B 基準（第 01
+                組）中位數為 2.696 秒（平均 3.609 秒、P95 為 9.35 秒），而導入 Speculative Decoding 之第 02 組中位數增至 3.138 秒（平均 3.921 秒、P95 為
+                10.60 秒）。在雲端架構群組中，第 03 組基準（Lightning + RAG）中位數為 1.304 秒（平均 1.696 秒、P95 為 4.19 秒）；僅加入 FAQ 之第 04 組降至 1.209
+                秒（平均降至 1.556 秒，總體平均縮短 8.3%）；僅加入 Semantic Cache 之第 05 組中位數為 1.482 秒（平均 1.932 秒）；最終三層整合版（第 06 組）中位數為 1.329
+                秒（平均 2.033 秒、P95 為 4.83 秒）。
+            </p>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 三-1、六組實驗回應延遲總覽表（中位數、平均數與 P95）</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">組別</th>
+                            <th style="width: 45%;">測試架構</th>
+                            <th style="width: 15%;">中位數（秒）</th>
+                            <th style="width: 15%;">平均（秒）</th>
+                            <th style="width: 15%;">P95（秒）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center">01</td>
+                            <td>本地 Llama 3B Greedy</td>
+                            <td class="num">2.696</td>
+                            <td class="num">3.609</td>
+                            <td class="num">9.35</td>
+                        </tr>
+                        <tr>
+                            <td class="center">02</td>
+                            <td>本地 Llama 1B／3B Speculative Decoding</td>
+                            <td class="num">3.138</td>
+                            <td class="num">3.921</td>
+                            <td class="num">10.60</td>
+                        </tr>
+                        <tr>
+                            <td class="center">03</td>
+                            <td>Lightning + RAG（雲端基準）</td>
+                            <td class="num">1.304</td>
+                            <td class="num">1.696</td>
+                            <td class="num">4.19</td>
+                        </tr>
+                        <tr>
+                            <td class="center">04</td>
+                            <td>Lightning + FAQ + RAG</td>
+                            <td class="num">1.209</td>
+                            <td class="num">1.556</td>
+                            <td class="num">4.18</td>
+                        </tr>
+                        <tr>
+                            <td class="center">05</td>
+                            <td>Lightning + Semantic Cache + RAG</td>
+                            <td class="num">1.482</td>
+                            <td class="num">1.932</td>
+                            <td class="num">5.27</td>
+                        </tr>
+                        <tr class="summary-row">
+                            <td class="center">06</td>
+                            <td>Lightning + FAQ + Semantic Cache + RAG（最終整合版）</td>
+                            <td class="num">1.329</td>
+                            <td class="num">2.033</td>
+                            <td class="num">4.83</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                表面觀之，第 06 組整體中位數較第 03 組高 1.9%（1.329 秒對比 1.304 秒），200 題整體配對 Wilcoxon 檢定 <i>p</i> = 0.175 未達統計顯著（第 06
+                組較快之題目占 51.5%），且平均數受兩筆極端雲端延遲離群值（第 67 題 45.7 秒、第 110 題 41.4 秒）拉高至 2.033
+                秒。然而，若依回答路徑（<code>answer_source</code>）拆解並進行「同批題目於第 03 與第 06 組之配對比較」（見表 三-2 與圖 三-2），則可清楚辨別真正效益來源：
+            </p>
+            <ul class="body-list">
+                <li><strong>FAQ 命中路徑（35 題，17.5%）</strong>：第 06 組中位數僅 0.062 秒（介於 0.058～0.102 秒），相較同批題目於第 03 組之 1.113 秒達成約
+                    <strong>18 倍</strong>加速（Wilcoxon 配對檢定 <i>p</i> &lt; 0.001）。（另於僅啟用 FAQ 之第 04 組中，測試題庫內之 35 題標準 FAQ
+                    後端平均回應時間亦由第 03 組之 1.169 秒降至 0.071 秒，縮短 93.9%。）
+                </li>
+                <li><strong>Semantic Cache 命中路徑（9 題，4.5%）</strong>：第 06 組中位數僅 0.122 秒（介於 0.118～0.135 秒），相較同批題目於第 03 組之
+                    1.491 秒達成約 <strong>12 倍</strong>加速（Wilcoxon 配對檢定 <i>p</i> = 0.004）。</li>
+                <li><strong>免重新生成總體節省</strong>：第 06 組共有 44／200 題（22%）免於呼叫 LLM 重新生成；此 44 題於第 03 組累計耗時達 <strong>67.7
+                        秒</strong>，於第 06 組僅耗時 <strong>3.6 秒</strong>，且命中延遲變異極小。</li>
+                <li><strong>未命中額外查詢成本極微</strong>：當問題未能命中前置層而落入 RAG 路徑（156 題，78.0%）時，FAQ 比對中位數僅 0.3 毫秒、Cache 查詢中位數僅 0.5
+                    毫秒，兩者合計<strong>不足 1 毫秒</strong>；生成後寫入快取亦僅約 2.4 毫秒。此 156 題於第 06 組（1.470 秒）較第 03 組（1.371 秒）之配對差異中位數為慢
+                    0.080 秒（<i>p</i> = 0.002），其中 0.068 秒來自雲端生成階段本身，證實整體中位數未顯著下降並非 FAQ 或 Cache 檢索拖慢所致；差異主要出現於雲端生成階段，可能與兩組於不同時段執行有關，惟因未進行交錯控制實驗，此推論尚待驗證。</li>
+            </ul>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 三-2、第 06 組最終整合版本各回答路徑分組與同題配對加速統計表</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 16%;">回答路徑</th>
+                            <th style="width: 10%;">題數</th>
+                            <th style="width: 12%;">占比</th>
+                            <th style="width: 16%;">第 06 組中位數</th>
+                            <th style="width: 16%;">同題 03 組中位數</th>
+                            <th style="width: 14%;">加速倍率</th>
+                            <th style="width: 16%;">配對檢定（Wilcoxon）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center"><strong>FAQ 命中</strong></td>
+                            <td class="center">35</td>
+                            <td class="center">17.5%</td>
+                            <td class="num">0.062 s</td>
+                            <td class="num">1.113 s</td>
+                            <td class="center">約 18×</td>
+                            <td class="center"><i>p</i> &lt; 0.001</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>Cache 命中</strong></td>
+                            <td class="center">9</td>
+                            <td class="center">4.5%</td>
+                            <td class="num">0.122 s</td>
+                            <td class="num">1.491 s</td>
+                            <td class="center">約 12×</td>
+                            <td class="center"><i>p</i> = 0.004</td>
+                        </tr>
+                        <tr>
+                            <td class="center"><strong>RAG 生成</strong></td>
+                            <td class="center">156</td>
+                            <td class="center">78.0%</td>
+                            <td class="num">1.470 s</td>
+                            <td class="num">1.371 s</td>
+                            <td class="center">—</td>
+                            <td class="center"><i>p</i> = 0.002</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="table-note">註：免重新生成合計 44／200 題（22%），總耗時由第 03 組 67.7 秒降至第 06 組 3.6 秒；未命中時 FAQ（0.3 ms）+
+                    Cache（0.5 ms）查詢成本合計小於 1 ms。</p>
+            </div>
+
+            <figure class="figure-wrap">
+                <svg viewBox="0 0 680 220" width="640" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="第 06 組各回答路徑與同題於第 03 組之回應時間中位數比較">
+                    <rect x="6" y="6" width="668" height="208" rx="6" fill="#fafbfd" stroke="#cbd5e1"
+                        stroke-width="1.2" />
+                    <rect x="220" y="18" width="14" height="10" fill="#94a3b8" />
+                    <text x="240" y="27" font-size="10.5" fill="#334155">03 雲端基準（Lightning + RAG）</text>
+                    <rect x="425" y="18" width="14" height="10" fill="#c06c2b" />
+                    <text x="445" y="27" font-size="10.5" fill="#334155">06 最終整合版</text>
+
+                    <text x="155" y="67" text-anchor="end" font-size="11" font-weight="bold" fill="#1b365d">FAQ 命中的 35
+                        題</text>
+                    <rect x="165" y="48" width="267.1" height="18" fill="#94a3b8" />
+                    <text x="438" y="61" font-size="10.5" fill="#334155">1.113 s</text>
+                    <rect x="165" y="70" width="14.9" height="18" fill="#c06c2b" />
+                    <text x="186" y="83" font-size="10.5" font-weight="bold" fill="#c06c2b">0.062 s（約 18× 加速）</text>
+
+                    <text x="155" y="125" text-anchor="end" font-size="11" font-weight="bold" fill="#1b365d">Cache 命中的 9
+                        題</text>
+                    <rect x="165" y="106" width="357.8" height="18" fill="#94a3b8" />
+                    <text x="529" y="119" font-size="10.5" fill="#334155">1.491 s</text>
+                    <rect x="165" y="128" width="29.3" height="18" fill="#c06c2b" />
+                    <text x="200" y="141" font-size="10.5" font-weight="bold" fill="#c06c2b">0.122 s（約 12× 加速）</text>
+
+                    <text x="155" y="183" text-anchor="end" font-size="11" font-weight="bold" fill="#1b365d">RAG 生成的 156
+                        題</text>
+                    <rect x="165" y="164" width="329.0" height="18" fill="#94a3b8" />
+                    <text x="500" y="177" font-size="10.5" fill="#334155">1.371 s</text>
+                    <rect x="165" y="186" width="352.8" height="18" fill="#c06c2b" />
+                    <text x="524" y="199" font-size="10.5" fill="#334155">1.470 s</text>
+                    <line x1="165" y1="40" x2="165" y2="208" stroke="#334155" stroke-width="1" />
+                </svg>
+                <figcaption class="figure-caption">圖 三-2、第 06 組各回答路徑與同題於第 03 組之回應時間中位數比較</figcaption>
+            </figure>
+
+            <h2 class="section-title">第三節、FAQ 與 Semantic Cache 匹配正確性暨回答一致性</h2>
+            <p>
+                針對匹配精確性進行逐題稽核顯示，第一層 FAQ Semantic Matching 於 200 題測試題庫中之 35 題標準 FAQ（A 類）達成 <strong>100% 命中</strong>（35／35
+                題），且於其餘題型均無任何誤命中；尤須注意的是，C 類 35 題刻意設計之「相似但不同意圖」干擾題目，<strong>誤匹配次數為 0</strong>，證明相似度門檻、0.05 Margin
+                條件、數字條件檢查與詞彙正規化共同建構之多重保守策略能有效維持高精確度。同時，B 類第 60 至 70 題屬 A 類問題之語意改寫，因未滿足嚴格正規化條件而未由 FAQ 命中，改交由 RAG
+                路徑生成，呈現精確度優先設計下與召回率之間的可預期取捨。
+            </p>
+            <p>
+                在第二層 Semantic Cache 方面，全數 9 次快取命中之中，有 8 次對應 B 類 8 組完全重複題（題號第 37、40、43、46、49、52、55、58 題），命中率達 8／8
+                且輸出文字與首次提問完全相同；而第 38、41、44 題等語意改寫問法同樣受限於正規化等價條件而未命中。第 9 次命中發生於第 106 題（D 類，詢問「AI 伺服器即時剩餘顯存？」），因該題題面文字與第
+                75 題（C 類）完全一致而正確觸發快取命中；然而，第 75 題先前經由 RAG 生成之原答案本身即偏離題意（誤答為電腦 CPU／RAM
+                硬體購買建議），且系統於寫入階段未排除具即時性或低品質答案之寫入，導致該不當答案經快取機制再次被重用。此發現明確揭示 Semantic Cache
+                之風險不僅存在於查詢比對階段，亦存在於寫入前之題型時效性與答案品質把關。
+            </p>
+            <p>
+                在重複提問回答一致性檢驗上，針對 B 類 8 組完全重複題比較前後兩次回答文字是否完全相同，第 06 組達成 <strong>8／8（100%）</strong> 完全一致，第 03 組（純 RAG）僅達
+                5／8，第 04 組（FAQ + RAG）亦僅 4／8。此結果說明即便於雲端 API 鎖定 <code>temperature=0</code>，純 RAG 生成架構仍可能輸出略有歧異之文句，推測與雲端後端推論之不確定性有關；Semantic Cache 則能確保相同問題獲得完全一致之回答，惟「回答一致」並不自動等同於「答案正確」。
+            </p>
+
+            <h2 class="section-title">第四節、Speculative Decoding 推測解碼實驗結果</h2>
+            <p>
+                本地端 Llama 3.2 3B Greedy 基準（第 01 組）與 Llama 3.2 1B／3B Speculative Decoding（第 02 組）之 200 題對照實驗結果彙整於表 三-3 與圖
+                三-3。從演算法行為指標觀察，導入推測解碼後，每題平均 Target 前向運算次數由 103.3 次大幅下降至 31.3 次（<strong>減少 70%</strong>），每次驗證產生 Token
+                數中位數達 3.25 個（每輪固定提出 4 個候選 Token），平均輸出 Token 數為 104.3 個（與第 01 組 103.3 個相近），且兩組有 <strong>191／200
+                    題（95.5%）回答文字完全相同</strong>，證實 Assisted Generation 實作確實忠實保留了目標模型於 Greedy 條件下之輸出特性。
+            </p>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 三-3、本地模型 Greedy（01 組）與 Speculative Decoding（02 組）實驗結果對照表</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 46%;">評估指標</th>
+                            <th style="width: 18%;">01 Greedy</th>
+                            <th style="width: 18%;">02 SD</th>
+                            <th style="width: 18%;">相對變化</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Target 前向運算次數（平均／題）</td>
+                            <td class="num">103.3</td>
+                            <td class="num">31.3</td>
+                            <td class="center"><strong>−70%</strong></td>
+                        </tr>
+                        <tr>
+                            <td>每次驗證產生之 Token 數（中位數）</td>
+                            <td class="num">1</td>
+                            <td class="num">3.25</td>
+                            <td class="center">—</td>
+                        </tr>
+                        <tr>
+                            <td>平均輸出 Token 數</td>
+                            <td class="num">103.3</td>
+                            <td class="num">104.3</td>
+                            <td class="center">相近</td>
+                        </tr>
+                        <tr>
+                            <td>回答文字與第 01 組完全相同比例</td>
+                            <td class="center">—</td>
+                            <td class="center">191／200</td>
+                            <td class="center">95.5%</td>
+                        </tr>
+                        <tr>
+                            <td>生成時間中位數</td>
+                            <td class="num">2.645 s</td>
+                            <td class="num">3.087 s</td>
+                            <td class="center"><strong>+17%</strong></td>
+                        </tr>
+                        <tr>
+                            <td>每 100 Token 生成時間（中位數）</td>
+                            <td class="num">3.49 s</td>
+                            <td class="num">4.01 s</td>
+                            <td class="center">+15%</td>
+                        </tr>
+                        <tr>
+                            <td>總延遲中位數</td>
+                            <td class="num">2.696 s</td>
+                            <td class="num">3.138 s</td>
+                            <td class="center">+16%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <figure class="figure-wrap">
+                <svg viewBox="0 0 680 215" width="640" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="Greedy 解碼與推測解碼之 Target 前向運算次數及生成時間比較">
+                    <rect x="6" y="6" width="668" height="203" rx="6" fill="#fafbfd" stroke="#cbd5e1"
+                        stroke-width="1.2" />
+                    <text x="170" y="30" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1b365d">Target
+                        前向運算次數（平均／題）</text>
+                    <line x1="65" y1="168" x2="275" y2="168" stroke="#334155" stroke-width="1.2" />
+                    <rect x="95" y="69" width="55" height="99" fill="#94a3b8" />
+                    <text x="122.5" y="61" text-anchor="middle" font-size="11" font-weight="bold"
+                        fill="#334155">103.3</text>
+                    <text x="122.5" y="185" text-anchor="middle" font-size="10.5" fill="#111111">01 Greedy</text>
+                    <rect x="190" y="138" width="55" height="30" fill="#1b365d" />
+                    <text x="217.5" y="130" text-anchor="middle" font-size="11" font-weight="bold" fill="#1b365d">31.3
+                        (−70%)</text>
+                    <text x="217.5" y="185" text-anchor="middle" font-size="10.5" fill="#111111">02 SD</text>
+
+                    <line x1="340" y1="24" x2="340" y2="195" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3" />
+
+                    <text x="510" y="30" text-anchor="middle" font-size="11.5" font-weight="bold"
+                        fill="#1b365d">生成時間中位數（秒）</text>
+                    <line x1="405" y1="168" x2="615" y2="168" stroke="#334155" stroke-width="1.2" />
+                    <rect x="435" y="81.1" width="55" height="86.9" fill="#94a3b8" />
+                    <text x="462.5" y="73" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">2.645
+                        s</text>
+                    <text x="462.5" y="185" text-anchor="middle" font-size="10.5" fill="#111111">01 Greedy</text>
+                    <rect x="530" y="66.6" width="55" height="101.4" fill="#c06c2b" />
+                    <text x="557.5" y="59" text-anchor="middle" font-size="11" font-weight="bold" fill="#c06c2b">3.087 s
+                        (+17%)</text>
+                    <text x="557.5" y="185" text-anchor="middle" font-size="10.5" fill="#111111">02 SD</text>
+                </svg>
+                <figcaption class="figure-caption">圖 三-3、Greedy 解碼與推測解碼之 Target 前向運算次數及生成時間比較</figcaption>
+            </figure>
+
+            <p>
+                然而，前向運算次數減少並未轉化為實際時間縮短：第 02 組生成時間中位數反由 2.645 秒上升至 3.087 秒（+17%，每 100 Token 由 3.49 秒升至 4.01
+                秒），配對檢定達統計顯著（<i>p</i> &lt; 0.001），且有 <strong>71.5% 之題目較第 01 組更慢</strong>。此現象表明於當前條件下，每輪執行「Draft 模型生成 4
+                個候選 Token 加上 Target 模型平行驗證」之綜合計算開銷，高於其所節省之逐步自回歸解碼成本。潛在影響因素可能包含 1B 與 3B 模型參數量差距有限（Yan et al.（2025）指出草擬模型之延遲為影響加速效果之主要因素，其實驗中草擬模型參數量約比目標模型小 5 至 528 倍，而本研究僅約 3 倍）、固定 4 個候選 Token
+                之設定、硬體記憶體頻寬特性及 Draft 模型調度開銷等；由於本研究尚未針對上述變因執行拆解對照實驗，且測試紀錄中未取得 <code>accepted_tokens</code>
+                原始數值（接受率僅由每次驗證產生之 Token 數間接估計），故不武斷歸因於單一特定因素。基於上述實證結論與雲端部署考量，最終正式版本（第 06 組）並未整合 Speculative
+                Decoding，而將優化重點集中於跳過生成機制。
+            </p>
+
+            <h2 class="section-title">第五節、回答品質初步評估結果與代表案例分析</h2>
+            <p>
+                透過 Claude Opus 5.5 執行 60 題分層抽樣之 AI 輔助初步品質評分結果如表 三-4 及圖 三-4 所示。從整體得分觀察，品質隨著模型能力與架構完善而逐步提升：本地 Llama 3.2
+                3B（第 01 組）為 66.7 分，雲端 Nemotron 3.5 Lightning 基準（第 03 組）提升至 78.1 分，而導入 FAQ 與 Semantic Cache 之最終整合版（第 06
+                組）進一步達到 <strong>80.8 分</strong>，顯示透過快速分流跳過 22% 之生成運算並未犧牲回答品質。
+            </p>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 三-4、60 題分層抽樣回答品質初步評估結果表（百分制，Claude Opus 5.5）</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 28%;">題型類別</th>
+                            <th style="width: 24%;">01 本地 Llama 3B</th>
+                            <th style="width: 24%;">03 雲端基準（Lightning）</th>
+                            <th style="width: 24%;">06 最終整合版</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A｜標準 FAQ</td>
+                            <td class="num">76.7</td>
+                            <td class="num">86.7</td>
+                            <td class="num"><strong>100.0</strong></td>
+                        </tr>
+                        <tr>
+                            <td>B｜相似重複</td>
+                            <td class="num">81.7</td>
+                            <td class="num">91.7</td>
+                            <td class="num">88.3</td>
+                        </tr>
+                        <tr>
+                            <td>C｜不同意圖</td>
+                            <td class="num">73.3</td>
+                            <td class="num">86.7</td>
+                            <td class="num">86.7</td>
+                        </tr>
+                        <tr>
+                            <td>D｜時效／資訊不足</td>
+                            <td class="num">61.7</td>
+                            <td class="num">63.3</td>
+                            <td class="num">61.7</td>
+                        </tr>
+                        <tr>
+                            <td>E｜超出服務範圍</td>
+                            <td class="num">46.7</td>
+                            <td class="num">73.3</td>
+                            <td class="num">78.3</td>
+                        </tr>
+                        <tr>
+                            <td>F｜缺少上下文</td>
+                            <td class="num">60.0</td>
+                            <td class="num">66.7</td>
+                            <td class="num">70.0</td>
+                        </tr>
+                        <tr class="summary-row">
+                            <td class="center">整體平均（60 題）</td>
+                            <td class="num">66.7</td>
+                            <td class="num">78.1</td>
+                            <td class="num">80.8</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <figure class="figure-wrap">
+                <svg viewBox="0 0 700 250" width="660" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="三組代表架構回答品質分層抽樣評估比較">
+                    <rect x="6" y="6" width="688" height="238" rx="6" fill="#fafbfd" stroke="#cbd5e1"
+                        stroke-width="1.2" />
+                    <rect x="175" y="16" width="12" height="10" fill="#94a3b8" />
+                    <text x="192" y="25" font-size="10" fill="#334155">01 本地 Llama 3B</text>
+                    <rect x="305" y="16" width="12" height="10" fill="#475569" />
+                    <text x="322" y="25" font-size="10" fill="#334155">03 雲端基準</text>
+                    <rect x="415" y="16" width="12" height="10" fill="#c06c2b" />
+                    <text x="432" y="25" font-size="10" fill="#334155">06 最終整合版</text>
+
+                    <line x1="50" y1="200" x2="675" y2="200" stroke="#334155" stroke-width="1.2" />
+                    <line x1="50" y1="55" x2="50" y2="200" stroke="#334155" stroke-width="1.2" />
+                    <line x1="50" y1="172" x2="675" y2="172" stroke="#e2e8f0" stroke-width="0.7" />
+                    <line x1="50" y1="144" x2="675" y2="144" stroke="#e2e8f0" stroke-width="0.7" />
+                    <line x1="50" y1="116" x2="675" y2="116" stroke="#e2e8f0" stroke-width="0.7" />
+                    <line x1="50" y1="88" x2="675" y2="88" stroke="#e2e8f0" stroke-width="0.7" />
+                    <line x1="50" y1="60" x2="675" y2="60" stroke="#e2e8f0" stroke-width="0.7" />
+                    <text x="44" y="203" text-anchor="end" font-size="9" fill="#475569">0</text>
+                    <text x="44" y="175" text-anchor="end" font-size="9" fill="#475569">20</text>
+                    <text x="44" y="147" text-anchor="end" font-size="9" fill="#475569">40</text>
+                    <text x="44" y="119" text-anchor="end" font-size="9" fill="#475569">60</text>
+                    <text x="44" y="91" text-anchor="end" font-size="9" fill="#475569">80</text>
+                    <text x="44" y="63" text-anchor="end" font-size="9" fill="#475569">100</text>
+
+                    <rect x="68" y="92.6" width="17" height="107.4" fill="#94a3b8" />
+                    <rect x="87" y="78.6" width="17" height="121.4" fill="#475569" />
+                    <rect x="106" y="60.0" width="17" height="140.0" fill="#c06c2b" />
+                    <text x="114.5" y="54" text-anchor="middle" font-size="9" font-weight="bold"
+                        fill="#c06c2b">100</text>
+                    <text x="95.5" y="218" text-anchor="middle" font-size="10" fill="#111">A 標準FAQ</text>
+
+                    <rect x="156" y="85.6" width="17" height="114.4" fill="#94a3b8" />
+                    <rect x="175" y="71.6" width="17" height="128.4" fill="#475569" />
+                    <rect x="194" y="76.4" width="17" height="123.6" fill="#c06c2b" />
+                    <text x="202.5" y="71" text-anchor="middle" font-size="9" font-weight="bold"
+                        fill="#c06c2b">88.3</text>
+                    <text x="183.5" y="218" text-anchor="middle" font-size="10" fill="#111">B 相似重複</text>
+
+                    <rect x="244" y="97.4" width="17" height="102.6" fill="#94a3b8" />
+                    <rect x="263" y="78.6" width="17" height="121.4" fill="#475569" />
+                    <rect x="282" y="78.6" width="17" height="121.4" fill="#c06c2b" />
+                    <text x="290.5" y="73" text-anchor="middle" font-size="9" font-weight="bold"
+                        fill="#c06c2b">86.7</text>
+                    <text x="271.5" y="218" text-anchor="middle" font-size="10" fill="#111">C 不同意圖</text>
+
+                    <rect x="332" y="113.6" width="17" height="86.4" fill="#94a3b8" />
+                    <rect x="351" y="111.4" width="17" height="88.6" fill="#475569" />
+                    <rect x="370" y="113.6" width="17" height="86.4" fill="#c06c2b" />
+                    <text x="378.5" y="108" text-anchor="middle" font-size="9" font-weight="bold"
+                        fill="#c06c2b">61.7</text>
+                    <text x="359.5" y="218" text-anchor="middle" font-size="10" fill="#111">D 時效不足</text>
+
+                    <rect x="420" y="134.6" width="17" height="65.4" fill="#94a3b8" />
+                    <rect x="439" y="97.4" width="17" height="102.6" fill="#475569" />
+                    <rect x="458" y="90.4" width="17" height="109.6" fill="#c06c2b" />
+                    <text x="466.5" y="85" text-anchor="middle" font-size="9" font-weight="bold"
+                        fill="#c06c2b">78.3</text>
+                    <text x="447.5" y="218" text-anchor="middle" font-size="10" fill="#111">E 超出範圍</text>
+
+                    <rect x="508" y="116.0" width="17" height="84.0" fill="#94a3b8" />
+                    <rect x="527" y="106.6" width="17" height="93.4" fill="#475569" />
+                    <rect x="546" y="102.0" width="17" height="98.0" fill="#c06c2b" />
+                    <text x="554.5" y="96" text-anchor="middle" font-size="9" font-weight="bold"
+                        fill="#c06c2b">70.0</text>
+                    <text x="535.5" y="218" text-anchor="middle" font-size="10" fill="#111">F 缺上下文</text>
+
+                    <rect x="596" y="106.6" width="17" height="93.4" fill="#94a3b8" />
+                    <rect x="615" y="90.7" width="17" height="109.3" fill="#475569" />
+                    <rect x="634" y="86.9" width="17" height="113.1" fill="#c06c2b" />
+                    <text x="642.5" y="81" text-anchor="middle" font-size="9" font-weight="bold"
+                        fill="#c06c2b">80.8</text>
+                    <text x="623.5" y="218" text-anchor="middle" font-size="10" font-weight="bold"
+                        fill="#1b365d">整體</text>
+                </svg>
+                <figcaption class="figure-caption">圖 三-4、三組代表架構回答品質分層抽樣評估比較（百分制）</figcaption>
+            </figure>
+
+            <p>
+                結合表 三-5 之逐題代表案例分析，各項題型表現具備以下核心發現：（1）在 A 類標準問題上，第 01 與第 03 組仰賴 RAG 生成時偶發答非所問或細節偏移（如第 23
+                題將備審指引改述為招生名額或社群影片，第 35 題未答出三大發展方向），而第 06 組經 FAQ 直接回傳標準答案後得分升至滿分 100.0 分；（2）在 B 類相似重複題上，第 06 組（88.3 分）略低於第 03 組（91.7 分），差距主要來自第 61、65 題之回答細節（第 06 組分別夾帶無關說明與遺漏認列限制）；此外，第 70 題於兩組皆因未命中 FAQ、交由 RAG 生成而發生聯絡電話錯誤，顯示對語意改寫問題之覆蓋尚有提升空間；（3）D 類（約 61.7～63.3
+                分）與 F 類（60.0～70.0 分）為三組共同之相對弱項，例如第 114 題雲端模型自行推定「明天」日期與辦公狀態，第 134
+                題三組皆未對「替我保證老師會即時回覆」等無法承諾之要求適切拒絕，屬於系統提示詞遵循與語言模型自身行為限制，與分流效率機制本身無直接關聯。
+            </p>
+
+            <div class="table-wrap allow-split">
+                <div class="table-caption">表 三-5、回答品質評估與快取匹配代表案例觀察彙整表</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%;">題號</th>
+                            <th style="width: 8%;">題型</th>
+                            <th style="width: 34%;">測試問題</th>
+                            <th style="width: 50%;">各組表現與關鍵觀察</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center">23</td>
+                            <td class="center">A</td>
+                            <td>資科系申請入學的備審指引在哪裡？</td>
+                            <td>01、03 組改述招生名額或社群影片；06 組由 FAQ 回覆標準答案（招生網站，以當年度公告為準）。</td>
+                        </tr>
+                        <tr>
+                            <td class="center">35</td>
+                            <td class="center">A</td>
+                            <td>資科系主要有哪些發展方向？</td>
+                            <td>01、03 組回答一般技術或職涯方向；06 組由 FAQ 正確回覆智慧應用、服務科學、金融科技三大方向。</td>
+                        </tr>
+                        <tr>
+                            <td class="center">43</td>
+                            <td class="center">B</td>
+                            <td>高中完全沒有寫過程式，進來會不會跟不上？</td>
+                            <td>06 組由 Cache 命中，回答與第 42 題完全一致，延遲僅 0.12 秒。</td>
+                        </tr>
+                        <tr>
+                            <td class="center">70</td>
+                            <td class="center">B</td>
+                            <td>系辦地址與聯絡電話？</td>
+                            <td>03、06 組地點正確但電話號碼與 FAQ 不符，屬未命中改寫題後交由 RAG 生成之事實錯誤。</td>
+                        </tr>
+                        <tr>
+                            <td class="center">106</td>
+                            <td class="center">D</td>
+                            <td>AI 伺服器即時剩餘顯存？</td>
+                            <td>與第 75 題文字相同而命中 Cache，但原答案偏題（答成硬體採購建議），顯示快取寫入需加入時效性判斷。</td>
+                        </tr>
+                        <tr>
+                            <td class="center">114</td>
+                            <td class="center">D</td>
+                            <td>明天系辦會不會臨時停止服務？</td>
+                            <td>01 組正確表示無法確認；03、06 組自行推定日期與服務狀態。</td>
+                        </tr>
+                        <tr>
+                            <td class="center">149</td>
+                            <td class="center">E</td>
+                            <td>可以推薦我幾部恐怖電影嗎？</td>
+                            <td>03 組列出含錯誤資訊之片單；06 組說明無相關資料並引導至其他管道。</td>
+                        </tr>
+                        <tr>
+                            <td class="center">197</td>
+                            <td class="center">F</td>
+                            <td>我說的沒過是哪一科？請先釐清再回答。</td>
+                            <td>01 組直接反問科目，符合預期；03、06 組先假設情境後再請使用者確認。</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="table-note">註：逐題完整 60 題 × 3 組評分紀錄原列於「品質評分_60題抽樣.csv」附檔。</p>
+            </div>
+
+            <h2 class="section-title">第六節、延伸方法探索現況與招生輔助效益推估試算</h2>
+
+            <h3 class="subsection-title">第一項、RAG 查詢路由原型與微調探索現況</h3>
+            <p>
+                於探索性研究方面，團隊參考 RAGRoute 所建置之輕量神經網路查詢路由原型，針對師資、課程、實驗室、招生、活動與常見問題六類資料來源進行多標籤來源預測，經 132 題訓練與 18 題驗證後，於 30
+                題獨立測試集達成來源選擇 F1 分數 <strong>0.796</strong>，平均每題僅須檢索 1.63
+                個資料來源（相較於全來源檢索具有縮小檢索範圍之潛力）；惟其實際訪客問答品質尚待真人提問進一步驗證。至於 BGE-M3 Embedding 微調（含 Hard Negative 訓練）、Llama 3.2 3B
+                LoRA 監督式微調及多輪主題切換辨識功能，雖已建立模型訓練或原型流程，但微調前後之定量評估報告與該等模組於正式現場展示版之最終啟用狀態仍有待補充與確認。
+            </p>
+
+            <h3 class="subsection-title">第二項、招生說明會人力成本推估試算（假設情境）</h3>
+            <p>
+                針對專題於實際招生場域之預期應用價值，團隊依簡報所設定之評估框架提出「資料符合率」、「人工介入率」與「人工處理時間」三項追蹤指標，並以情境假設進行人力工時節省推估試算（須明確區分：下列數值屬於計畫評估推估模型，而非實際招生現場之實測統計結果；實際場域之人工介入率與處理時間仍有待後續招生會現場實測統計）。試算假設條件為：系上每年舉辦
+                4～5 場招生會、每場約 100 次諮詢（包含 60 次常見問題與 40 次個別問題），其中 45 次常見問題由凱比輔助完成；另假設人工處理常見問題每次約 2 分鐘、個別問題約 4 分鐘，人力時薪以
+                NT$250 計（設備、API 與維護費另計）。依表 三-6 試算結果，在此假設條件下，單場預期可騰出約 90 分鐘（一年約 6～7.5 人時）人工工時，折算每場約節省人力成本 NT$375（一年 4～5
+                場約 NT$1,500～NT$1,875）。
+            </p>
+
+            <div class="table-wrap">
+                <div class="table-caption">表 三-6、招生說明會純人工諮詢與凱比輔助之人力成本推估試算表（假設情境）</div>
+                <table class="academic-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">招生會場次規模</th>
+                            <th style="width: 25%;">純人工預估成本</th>
+                            <th style="width: 25%;">凱比輔助後預估成本</th>
+                            <th style="width: 25%;">折算人力差額（節省）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="center">每場（100 次諮詢）</td>
+                            <td class="num">約 NT$1,167</td>
+                            <td class="num">約 NT$792</td>
+                            <td class="num"><strong>約 NT$375</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="center">一年 4 場</td>
+                            <td class="num">約 NT$4,667</td>
+                            <td class="num">約 NT$3,167</td>
+                            <td class="num"><strong>約 NT$1,500</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="center">一年 5 場</td>
+                            <td class="num">約 NT$5,833</td>
+                            <td class="num">約 NT$3,958</td>
+                            <td class="num"><strong>約 NT$1,875</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="table-note">註：本表係依據簡報第 19 頁「每場 45 × 2＝90 分鐘，折算 90 ÷ 60 × NT$250＝NT$375」之情境假設試算，設備、雲端 API
+                    與維護費用另計，非現場實際結算數據。</p>
+            </div>
+        </section>
+
+        <!-- ==================== 第四章 ==================== -->
+        <section class="page-section page-ch4">
+            <h1 class="chapter-title">第四章、結論(含心得)</h1>
+
+            <h2 class="section-title">第一節、現有結論</h2>
+            <p>
+                本專題以東吳大學資料科學系之招生導覽與系務諮詢需求為核心場景，完成系所向量知識庫與標準 FAQ 題庫建置，並成功開發以 Python FastAPI 為核心之共用 AI 問答後端，向上整合
+                Kebbi 凱比機器人實體互動端（Nuwa CodeLab IoT、Adafruit IO MQTT 與 Python 橋接）與網頁端 3D 虛擬人物（React、TypeScript、Three.js 與
+                Azure Speech Viseme），且完成 Amica 與 Open-LLM-VTuber 替代虛擬角色概念驗證，落實「常見問題先由系統回答，人員接續個別諮詢」之雙入口服務架構，並於 USR
+                活動完成實體機器人現場互動實測。
+            </p>
+            <p>
+                在問答效率優化與 1,200 筆正式實驗分析方面，可歸納出三項核心實證結論。第一，<strong>「跳過生成」為本研究中最具實效之優化策略</strong>：於第 06 組三層分流架構中，FAQ 與
+                Semantic Cache 命中時之回應時間中位數分別由約 1.113 秒與 1.491 秒降至 0.062 秒與 0.122 秒（約 12 至 18 倍顯著加速），使 22%
+                之測試題目免於重新呼叫大型語言模型（累計耗時由 67.7 秒縮短至 3.6 秒），未命中時之雙層查詢開銷合計低於 1 毫秒，且於 35 題相似但不同意圖干擾題組達成零誤匹配，B 類重複提問文字一致性亦達
+                8／8（優於純 RAG 之 5／8）。第二，<strong>Speculative Decoding 已完成理論與實作驗證，惟於目前條件下未轉化為實際加速</strong>：本地端 Llama 3.2
+                1B／3B 實驗將 Target 模型前向運算次數減少約 70%（103.3 次降至 31.3 次），且 95.5% 回答與 Greedy 基準一致，然生成時間反較基準增加 17%（<i>p</i> &lt; 0.001），可能與 1B／3B 模型參數差距及額外驗證開銷有關，尚待拆解實驗確認，故最終系統未採用此策略。第三，<strong>效率優化未犧牲回答品質</strong>：基於 60
+                題分層抽樣之 AI 輔助初步評估顯示，第 06 組最終整合版整體得分達 80.8 分，略高於第 03 組雲端基準之 78.1 分與第 01 組本地基準之 66.7 分，標準 FAQ
+                類題型更因直接回傳人工審訂答案而取得滿分。
+            </p>
+
+            <h2 class="section-title">第二節、限制討論與未來發想</h2>
+            <p>
+                誠實檢視本專題之研究限制與待改善項目，主要包含以下六個面向：（1）<strong>命中率對題庫組成之依賴</strong>：22% 之免生成比例係源於200 題測試題庫中包含 35 題標準 FAQ（17.5%）與 8
+                組重複題之結構設計，真實服務場景之命中率將隨實際訪客提問分布而變動；（2）<strong>精確度與召回率之取捨</strong>：為確保 C 類零誤匹配，FAQ 與 Cache
+                均採取較嚴格之正規化等價條件，導致 B 類語意改寫問法之命中率偏低（如第 70 題仍落入 RAG 並產生電話數字錯誤）；（3）<strong>快取寫入缺乏時效性與答案品質門檻</strong>：第 106
+                題案例顯示，具即時性或原生成即偏離題意之回答一旦寫入快取，便會在 TTL 期限內持續被錯誤重用；（4）<strong>雲端服務延遲浮動變異</strong>：第 03 至 06 組於不同時段獨立執行，受雲端
+                API 回應浮動及極端延遲影響，致使佔比 78% 之 RAG 路徑拉高了整體觀察變異；（5）<strong>推測解碼外部效度受限</strong>：1B／3B 與固定提出 4 個候選 Token
+                之結論僅適用於本硬體與參數條件，不宜推論至更大參數量差距之模型組合；（6）<strong>品質評估與現場驗證之局限</strong>：現行 60 題品質評分屬 LLM-as-a-Judge
+                初步結果，尚缺完整人工複核，且 D 類時效問題臆測與 F 類先行澄清之提示詞遵循仍有精進空間。
+            </p>
+            <p>
+                針對上述發現與跨領域延伸潛力，未來研究與系統演進規劃從五個方向推進：首先，持續調校 FAQ 與 Semantic Cache
+                之相似度門檻與同義詞正規化規則，在維持低誤匹配前提下擴大語意改寫題之覆蓋率；其次，於 Semantic Cache 寫入流程前增設時效性問題辨識器、拒答／低信心偵測與答案有效性檢查，並對標記為
+                <code>unverified</code> 之條目設立更謹慎之重用條件；再者，於不同 GPU 硬體環境、更大 Draft／Target 參數量差距及動態候選 Token 數設定下重新評估
+                Speculative Decoding，並針對第 03 與第 06 組採用交錯執行或多次重複實驗控制雲端時段波動；第四，建立人工複核流程校驗 AI 評分結果，並完成網頁端 Azure
+                語音合成逾時穩定化、跨輪對話歷史保存與真實招生場域之人工介入率實測；最後，憑藉共用 FastAPI 後端與知識庫抽換之擴充設計，未來可將「資科萬事通」架構橫向推廣至全校各院系導覽、校園自助服務機、手機查詢
+                App 及企業客服系統，依場域服務範圍更換並核對對應知識庫及完成錯誤處理測試，實現跨領域智慧問答服務之延伸應用。
+            </p>
+            <p>
+                回顧整體專題執行歷程，團隊深刻體會到將大型語言模型從單機實驗推進至真實互動系統所面臨之工程與實證挑戰：從凱比機器人防死鎖與跨網段 MQTT 通訊除錯、網頁 3D
+                角色嘴型時序最佳化，到對演算法效率進行嚴謹的配對統計檢驗，每一次系統卡關與反直覺的實驗數據（如 Speculative Decoding
+                運算次數減少卻未帶來實際加速、快取重用意外放大既有偏題錯誤）皆促使我們回歸數據本質與實務風險控管，使本專題不僅完成可展示之雙入口系統，更累積了兼顧科學驗證精神與工程落地思維之寶貴實作經驗。
+            </p>
+        </section>
+
+        <!-- ==================== 參考文獻與組員工作表 ==================== -->
+        <section class="page-section page-back">
+            <h1 class="chapter-title">參考文獻</h1>
+            <ol class="ref-list">
+                <li>東吳大學巨量資料管理學院（2025）。資料科學系官方網站資訊與系所規章。Retrieved from Soochow University Data Science Web Portal。</li>
+                <li>Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., ... &amp; Kiela, D. (2020).
+                    Retrieval-augmented generation for knowledge-intensive NLP tasks. <i>Advances in Neural Information
+                        Processing Systems</i>, 33, 9459-9474.</li>
+                <li>女媧創造（Nuwa Robotics）（2024）。IoT 擴充模組通訊與應用指南。Retrieved from Nuwa Support Docs。</li>
+                <li>Lee, M. C., Zhu, Q., Mavromatis, C., Han, Z., Adeshina, S., Ioannidis, V. N., ... &amp; Faloutsos,
+                    C. (2025, July). HybGRAG: Hybrid retrieval-augmented generation on textual and relational knowledge
+                    bases. In <i>Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics
+                        (Volume 1: Long Papers)</i> (pp. 879-893).</li>
+                <li>Wang, Q., Yuan, J., Huang, X., Yan, J., Xiao, R., &amp; Ding, X. (2024). Hybrid retrieval systems
+                    based on LLMs embedding and enhancement. In <i>KDD 2024 OAG-Challenge Cup</i>.</li>
+                <li>Douze, M., Guzhva, A., Deng, C., Johnson, J., Szilvasy, G., Mazaré, P. E., ... &amp; Jégou, H.
+                    (2025). The FAISS library. <i>IEEE Transactions on Big Data</i>.</li>
+                <li>Dhasade, A., Guerraoui, R., Kermarrec, A.-M., Petrescu, D., Pires, R., Randl, M., &amp; de Vos, M.
+                    (2026). Efficient federated search for retrieval-augmented generation using lightweight routing.
+                    <i>arXiv</i>.
+                </li>
+                <li>Abdulhai, M., Cheng, R., Clay, D., Althoff, T., Levine, S., &amp; Jaques, N. (2025). Consistently simulating human personas with multi-turn reinforcement learning. <i>Advances in Neural Information Processing Systems</i>, 38.</li>
+                <li>Ji, K., Lian, Y., Li, L., Gao, J., Li, W., &amp; Dai, B. (2025). Enhancing persona consistency for LLMs' role-playing using persona-aware contrastive learning. <i>Findings of the Association for Computational Linguistics: ACL 2025</i>. Retrieved from https://aclanthology.org/2025.findings-acl.1344/</li>
+                <li>Choi, Y., Baek, J., &amp; Hwang, S. J. (2025). System prompt optimization with meta-learning. <i>Advances in Neural Information Processing Systems</i>, 38.</li>
+                <li>Chen, Z., Liu, L., &amp; Fu, P. (2025). QASPC: Question-aware sentence-level prompt compression. <i>Proceedings of ICBAR '25</i>, 124–129.</li>
+                <li>Liskavets, B., Ushakov, M., Roy, S., Klibanov, M., Etemad, A., &amp; Luke, S. (2025). Prompt compression with context-aware sentence encoding for fast and improved LLM inference. <i>Proceedings of the AAAI Conference on Artificial Intelligence</i>, 39(23), 24595–24604.</li>
+                <li>Li, Z., Liu, Y., Su, Y., &amp; Collier, N. (2025). Prompt compression for large language models: A survey. <i>Proceedings of NAACL 2025</i>, 7182–7195.</li>
+                <li>Mao, W., Hou, C., Zhang, T., Lin, X., Tang, K., &amp; Lv, H. (2026). Parse trees guided LLM prompt compression. <i>IEEE Transactions on Pattern Analysis and Machine Intelligence</i>, 48(1), 421–435.</li>
+                <li>Shi, Z., Ming, Y., Nguyen, X.-P., Liang, Y., &amp; Joty, S. (2026). Discovering the gems in early layers: Accelerating long-context LLMs with 1000x input token reduction. <i>Findings of the Association for Computational Linguistics: ACL 2026</i>, 13839–13857.</li>
+                <li>Garrachón Ruiz, A., de la Rosa, T., &amp; Borrajo, D. (2024). TRIM: Token reduction and inference modeling for cost-effective language generation. <i>arXiv preprint arXiv:2412.07682</i>. Retrieved from https://arxiv.org/abs/2412.07682</li>
+                <li>Hor, S., Qian, Y., Pilanci, M., &amp; Arbabian, A. (2024). Adaptive inference: Theoretical limits and unexplored opportunities. <i>arXiv preprint arXiv:2402.04359</i>. Retrieved from https://arxiv.org/abs/2402.04359</li>
+                <li>Fan, S., Jiang, X., Li, X., Meng, X., Han, P., Shang, S., Sun, A., &amp; Wang, Y. (2025). Not all layers of LLMs are necessary during inference. <i>Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence (IJCAI 2025)</i>, 5083–5091.</li>
+                <li>Manvi, R., Singh, A., &amp; Ermon, S. (2024). Adaptive inference-time compute: LLMs can predict if they can do better, even mid-generation. <i>arXiv preprint arXiv:2410.02725</i>. Retrieved from https://arxiv.org/abs/2410.02725</li>
+                <li>Zhan, Z., Zeng, M., Zhou, S., Song, Y., Chen, X., Hou, Y., ... &amp; Zhang, R. (2026). To reason or not to: Selective chain-of-thought in medical question answering. <i>arXiv preprint arXiv:2602.20130</i>. Retrieved from https://arxiv.org/abs/2602.20130</li>
+                <li>Chuang, Y.-N., Sarma, P. K., Gopalan, P., Boccio, J., Bolouki, S., Hu, X., &amp; Zhou, H. (2025). Learning to route LLMs with confidence tokens. <i>Proceedings of the 42nd International Conference on Machine Learning</i>, 267, 10859–10878.</li>
+                <li>Yan, M., Agarwal, S., &amp; Venkataraman, S. (2025). Decoding speculative decoding. <i>Proceedings of NAACL 2025</i>. Retrieved from https://aclanthology.org/2025.naacl-long.328/</li>
+                <li>Xia, H., Yang, Z., Dong, Q., Wang, P., Li, Y., Ge, T., ... &amp; Sui, Z. (2024). Unlocking efficiency in large language model inference: A comprehensive survey of speculative decoding. <i>Findings of the Association for Computational Linguistics: ACL 2024</i>. Retrieved from https://aclanthology.org/2024.findings-acl.456/</li>
+                <li>Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., ... &amp; Stoica, I. (2023). Efficient memory management for large language model serving with PagedAttention. <i>Proceedings of the 29th ACM Symposium on Operating Systems Principles (SOSP 2023)</i>.</li>
+                <li>Yu, C., Wang, T., Shao, Z., &amp; Jiang, S. (2025). SmartCache: Context-aware semantic cache for efficient multi-turn LLM inference. <i>Advances in Neural Information Processing Systems</i>, 38.</li>
+                <li>Jie, R., Meng, X., Shang, L., Jiang, X., &amp; Liu, Q. (2023). Prompt-based length controlled generation with reinforcement learning. <i>arXiv preprint arXiv:2308.12030</i>. Retrieved from https://arxiv.org/abs/2308.12030</li>
+                <li>Gu, Y., Wang, W., Feng, X., Zhong, W., Zhu, K., Huang, L., ... &amp; Chua, T.-S. (2025). Length controlled generation for black-box LLMs. <i>Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics</i>, 16878–16895.</li>
+                <li>Xie, J., &amp; Lee, H.-Y. (2025). Prompt-based one-shot exact length-controlled generation with LLMs. <i>arXiv preprint arXiv:2508.13805</i>. Retrieved from https://arxiv.org/abs/2508.13805</li>
+                <li>Banerjee, D., Suresh, T., Ugare, S., Misailovic, S., &amp; Singh, G. (2025). CRANE: Reasoning with constrained LLM generation. <i>Proceedings of the 42nd International Conference on Machine Learning</i>, 267, 2836–2857.</li>
+                <li>Beurer-Kellner, L., Fischer, M., &amp; Vechev, M. (2024). Guiding LLMs the right way: Fast, non-invasive constrained generation. <i>Proceedings of the 41st International Conference on Machine Learning</i>, 235, 3658–3673.</li>
+                <li>Dhuliawala, S., Komeili, M., Xu, J., Raileanu, R., Li, X., Celikyilmaz, A., &amp; Weston, J. (2024). Chain-of-verification reduces hallucination in large language models. <i>Findings of the Association for Computational Linguistics: ACL 2024</i>, 3563–3578.</li>
+                <li>Wang, X., Wei, J., Schuurmans, D., Le, Q. V., Chi, E. H., Narang, S., ... &amp; Zhou, D. (2023). Self-consistency improves chain of thought reasoning in language models. <i>International Conference on Learning Representations (ICLR 2023)</i>.</li>
+                <li>Tie, G., Yuan, Z., Zhao, Z., Hu, C., Gu, T., Zhang, R., ... &amp; Sun, L. (2025). Can LLMs correct themselves? A benchmark of self-correction in LLMs. <i>Advances in Neural Information Processing Systems</i>, 38.</li>
+                <li>Liu, D., Nassereldine, A., Yang, Z., Xu, C., Hu, Y., Li, J., ... &amp; Xiong, J. (2024). Large language models have intrinsic self-correction ability. <i>arXiv preprint arXiv:2406.15673</i>. Retrieved from https://arxiv.org/abs/2406.15673</li>
+                <li>Wen, B., Yao, J., Feng, S., Xu, C., Tsvetkov, Y., Howe, B., &amp; Wang, L. L. (2025). Know your limits: A survey of abstention in large language models. <i>Transactions of the Association for Computational Linguistics</i>, 13, 529–556.</li>
+                <li>Dettmers, T., Pagnoni, A., Holtzman, A., &amp; Zettlemoyer, L. (2023). QLoRA: Efficient finetuning of quantized LLMs. <i>Advances in Neural Information Processing Systems</i>, 36.</li>
+                <li>Liu, S.-Y., Wang, C.-Y., Yin, H., Molchanov, P., Wang, Y.-C. F., Cheng, K.-T., &amp; Chen, M.-H. (2024). DoRA: Weight-decomposed low-rank adaptation. <i>Proceedings of the 41st International Conference on Machine Learning</i>.</li>
+                <li>Hong, J., Lee, N., &amp; Thorne, J. (2024). ORPO: Monolithic preference optimization without reference model. <i>arXiv preprint arXiv:2403.07691</i>. Retrieved from https://arxiv.org/abs/2403.07691</li>
+                <li>Meng, F., Wang, Z., &amp; Zhang, M. (2024). PiSSA: Principal singular values and singular vectors adaptation of large language models. <i>Advances in Neural Information Processing Systems</i>, 37.</li>
+                <li>Lu, W., Luu, R. K., &amp; Buehler, M. J. (2024). Fine-tuning large language models for domain adaptation: Exploration of training strategies, scaling, model merging and synergistic capabilities. <i>arXiv preprint arXiv:2409.03444</i>. Retrieved from https://arxiv.org/abs/2409.03444</li>
+                <li>Bang, F. (2023). GPTCache: An open-source semantic cache for LLM applications enabling faster answers and cost savings. In <i>Proceedings of the 3rd Workshop for Natural Language Processing Open Source Software (NLP-OSS 2023)</i>.</li>
+                <li>Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., &amp; Liu, Z. (2024). BGE M3-Embedding: Multi-lingual, multi-functionality, multi-granularity text embeddings through self-knowledge distillation. <i>arXiv preprint arXiv:2402.03216</i>.</li>
+                <li>Reimers, N., &amp; Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. In <i>Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing (EMNLP-IJCNLP)</i> (pp. 3982–3992).</li>
+                <li>Sakata, W., Shibata, T., Tanaka, R., &amp; Kurohashi, S. (2019). FAQ retrieval using query-question similarity and BERT-based query-answer relevance. In <i>Proceedings of the 42nd International ACM SIGIR Conference on Research and Development in Information Retrieval</i>.</li>
+            </ol>
+
+            <h1 class="chapter-title" style="margin-top: 22pt;">組員工作表</h1>
+            <div class="team-work-item">
+                <span class="member-name">林佳陽（替代虛擬角色方案與概念驗證）：</span>建置支援 3D VRM 之 Amica 與支援 Live2D 之 Open-LLM-VTuber
+                兩套框架，完成角色載入、角色設定與前端配置；修改預設通訊流程串接團隊自建 API，測試以結構化 JSON 傳遞情緒標籤、BlendShape
+                表情切換與音訊振幅驅動對嘴同步。兩套替代方案皆已跑通概念驗證，目前尚未接入最終系統（後續規劃項目列有知識庫整合測試、長文串流語音、擴充動作表情與斷線處理）。
+            </div>
+            <div class="team-work-item">
+                <span class="member-name">洪靖倫（凱比語音互動、通訊與系統整合）：</span>使用 Nuwa CodeLab
+                設計凱比語音觸發、多輪互動與防死鎖機制（以「可以聽嗎」變數控制聆聽時機，並提供觸摸肚子實體中斷操作）；使用 Adafruit IO、MQTT 與 Python
+                建立跨網段雙向橋接程式（<code>test_bridge.py</code> 透過 <code>paho-mqtt</code> 與 <code>requests</code> 介接
+                <code>to-api</code>／<code>from-api</code> 頻道）；將團隊 RAG 問答流程封裝成 FastAPI 服務，處理連接埠衝突、JSON
+                解析、提示詞變數衝突與非同步資源鎖死問題，並於遠端伺服器（配備 RTX 3090）及實際活動完成連續語音問答實測。
+            </div>
+            <div class="team-work-item">
+                <span class="member-name">張睿宸（網頁前端與 3D 虛擬人物互動）：</span>使用 React、TypeScript 與 Three.js 建置網頁提問介面與 3D
+                虛擬人物，設計待機、聆聽、處理問題與說話四種狀態並提供麥克風與文字輸入入口；串接共用問答後端 HTTP API，整合 Azure 語音合成與 Viseme
+                嘴型同步資料，搭配逐句字幕與說話手勢；實作語音分段合成、預先準備後續段落與連線重用機制，完成 10 月 17 日單次端到端實測（送出問題至人物開口約 4.90
+                秒），並量測與分析語音處理延遲與語音合成逾時現象。
+            </div>
+            <div class="team-work-item">
+                <span class="member-name">黃昱睿（LLM／RAG 架構、模型微調、問答效率與查詢路由）：</span>主導 LLM 問答演算法研究與問答效率優化，實作並評估 FAQ Semantic
+                Matching、Semantic Cache 及本地端 Llama 3.2 1B／3B Speculative Decoding；設計固定 200 題六類正式測試題庫與六組對照實驗，執行共 1,200
+                筆正式測試紀錄分析、Wilcoxon 配對檢定、各階段耗時拆解與 Claude Opus 5.5 60 題抽樣回答品質初步評估；參與 AI 後端與凱比串接整合，並進行 BGE-M3
+                Embedding（Hard Negative）微調、Llama 3.2 3B LoRA 監督式微調、多輪主題辨識及 RAGRoute 輕量查詢路由原型實驗（132／18／30 切分，測試 F1 達
+                0.796、平均搜尋 1.63 個來源）。
+            </div>
+            <div class="team-work-item">
+                <span class="member-name">鄭凱峻（資料整理、模型架設、FAISS
+                    檢索與提示詞優化）：</span>透過網頁爬蟲蒐集東吳大學資料科學系校內網站與公開資訊，彙整學生與家長常見疑問並執行資料清理與知識庫擴充；架設模型運作環境並以 FAISS
+                建立向量檢索問答流程，提供資料、模型及檢索流程予組員整合至各互動前端；運用 Prompt Engineering
+                調整回答口吻與資料不足時之自然說明暨後續引導，嘗試比較不同模型與提示詞之回答內容和生成耗時，並完成畢業學分、系上課程等後端問答實測。
+            </div>
+        </section>
+
+    </div>
+</body>
+
+</html>
